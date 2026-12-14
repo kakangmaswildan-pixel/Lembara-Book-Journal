@@ -1,0 +1,6 @@
+{
+  "name": "Lembara",
+  "description": "Jurnal membaca pribadi lokal dengan pelacak progres, kutipan inspiratif, dan ruang refleksi bacaan tanpa distraksi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

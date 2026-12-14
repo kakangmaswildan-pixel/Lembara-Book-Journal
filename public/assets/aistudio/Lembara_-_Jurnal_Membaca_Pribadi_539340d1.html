@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lembara — Setiap Buku, Punya Cerita.</title>
+  
+  <!-- Google Fonts: Inter & Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+          colors: {
+            lembara: {
+              lightPrimary: '#765C43',
+              lightSecondary: '#A58B70',
+              lightBg: '#F8F6F1',
+              lightSurface: '#FFFFFF',
+              lightSurfaceVar: '#EFEAE2',
+              lightText: '#292722',
+              lightTextSec: '#777168',
+              lightOutline: '#DED8CE',
+              lightSuccess: '#52765B',
+              lightError: '#B4534B',
+
+              darkPrimary: '#D1B89C',
+              darkBg: '#171613',
+              darkSurface: '#211F1B',
+              darkSurfaceVar: '#302C26',
+              darkText: '#F3EEE5',
+              darkTextSec: '#B6ADA0',
+              darkOutline: '#3D3830',
+              darkSuccess: '#6C9A77',
+              darkError: '#D46A62',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-app: #F8F6F1;
+      --bg-surface: #FFFFFF;
+      --bg-surface-var: #EFEAE2;
+      --text-primary: #292722;
+      --text-secondary: #777168;
+      --color-primary: #765C43;
+      --color-secondary: #A58B70;
+      --color-outline: #DED8CE;
+      --color-success: #52765B;
+      --color-error: #B4534B;
+      --shadow-card: 0 4px 20px -2px rgba(41, 39, 34, 0.05), 0 1px 4px -1px rgba(41, 39, 34, 0.03);
+      --shadow-hero: 0 12px 28px -6px rgba(118, 92, 67, 0.14), 0 4px 10px -2px rgba(41, 39, 34, 0.04);
+    }
+
+    .dark-theme {
+      --bg-app: #171613;
+      --bg-surface: #211F1B;
+      --bg-surface-var: #302C26;
+      --text-primary: #F3EEE5;
+      --text-secondary: #B6ADA0;
+      --color-primary: #D1B89C;
+      --color-secondary: #A58B70;
+      --color-outline: #3D3830;
+      --color-success: #6C9A77;
+      --color-error: #D46A62;
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.28);
+      --shadow-hero: 0 12px 30px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #E7E3DA;
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s ease;
+    }
+
+    body.dark-backdrop {
+      background-color: #0E0D0B;
+    }
+
+    /* Custom Scrollbar inside App */
+    .app-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .app-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .app-scroll::-webkit-scrollbar-thumb {
+      background: rgba(165, 139, 112, 0.25);
+      border-radius: 99px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Mobile Device Frame on Desktop, Full Viewport on Mobile */
+    .device-shell {
+      width: 100%;
+      height: 100vh;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    @media (min-width: 640px) {
+      .device-shell {
+        width: 412px;
+        height: 856px;
+        max-height: 92vh;
+        border-radius: 42px;
+        border: 8px solid #292722;
+        box-shadow: 0 28px 65px -12px rgba(23, 22, 19, 0.35), 0 0 0 1px rgba(255,255,255,0.08);
+      }
+      body.dark-backdrop .device-shell {
+        border-color: #302C26;
+        box-shadow: 0 28px 75px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255,255,255,0.06);
+      }
+    }
+
+    /* Editorial Book Spine Effect */
+    .book-cover-spine {
+      position: relative;
+      box-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.22), 0 2px 5px -1px rgba(0, 0, 0, 0.12);
+    }
+    .book-cover-spine::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 10%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.18) 45%, rgba(255,255,255,0.08) 75%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].lembara-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--bg-surface-var);
+      outline: none;
+    }
+    input[type="range"].lembara-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      cursor: pointer;
+      border: 3px solid var(--bg-surface);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    /* Subtle animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-screen {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Desktop Stakeholder Presentation Toolbar (Hidden on small mobile screens) -->
+  <div class="hidden sm:flex items-center justify-between w-full max-w-[920px] px-4 mb-3 text-xs">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#765C43] text-[#F8F6F1] font-serif font-semibold text-sm">L</span>
+      <div>
+        <span class="font-semibold text-[#292722] dark:text-[#F3EEE5]" id="toolbar-title">Lembara — Prototipe Interaktif Android</span>
+        <span class="text-[#777168] ml-2">Setiap Buku, Punya Cerita.</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleFlowDocModal(true)" class="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white text-[#292722] border border-[#DED8CE] font-medium flex items-center gap-1.5 transition shadow-sm">
+        <i data-lucide="git-branch" class="w-3.5 h-3.5 text-[#765C43]"></i>
+        <span>Alur Layar & Desain</span>
+      </button>
+      <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white text-[#292722] border border-[#DED8CE] font-medium flex items-center gap-1.5 transition shadow-sm" id="toolbar-theme-btn">
+        <i data-lucide="moon" class="w-3.5 h-3.5 text-[#765C43]"></i>
+        <span>Mode Gelap</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Mobile Device Frame -->
+  <div id="app-frame" class="device-shell">
+    <!-- Android Status Bar -->
+    <div class="hidden sm:flex items-center justify-between px-7 pt-3 pb-1.5 text-[11px] font-medium select-none shrink-0" style="color: var(--text-secondary);">
+      <span>13:14</span>
+      <div class="w-20 h-4 bg-black/90 rounded-full mx-auto"></div>
+      <div class="flex items-center gap-1.5">
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <i data-lucide="battery-charging" class="w-3.5 h-3.5"></i>
+      </div>
+    </div>
+
+    <!-- Main Dynamic Screen Viewport -->
+    <main id="screen-container" class="flex-1 overflow-y-auto app-scroll relative">
+      <!-- Content injected dynamically by JS -->
+    </main>
+
+    <!-- Bottom Navigation Bar (Strictly 3 Tabs: Beranda, Koleksi, Jurnal) -->
+    <nav id="bottom-nav" class="shrink-0 border-t px-4 py-2 pb-3 sm:pb-4 transition-colors duration-200 z-20"
+         style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+      <div class="grid grid-cols-3 gap-1 max-w-md mx-auto">
+        <button onclick="navigateTab('beranda')" data-tab="beranda"
+                class="nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all">
+          <div class="nav-pill px-4 py-1 rounded-full mb-1 transition-all">
+            <i data-lucide="home" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[11px] font-medium tracking-tight">Beranda</span>
+        </button>
+
+        <button onclick="navigateTab('koleksi')" data-tab="koleksi"
+                class="nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all">
+          <div class="nav-pill px-4 py-1 rounded-full mb-1 transition-all">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[11px] font-medium tracking-tight">Koleksi</span>
+        </button>
+
+        <button onclick="navigateTab('jurnal')" data-tab="jurnal"
+                class="nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all">
+          <div class="nav-pill px-4 py-1 rounded-full mb-1 transition-all">
+            <i data-lucide="feather" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[11px] font-medium tracking-tight">Jurnal</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="pointer-events-none absolute bottom-24 left-4 right-4 z-50 flex flex-col items-center gap-2"></div>
+
+    <!-- Modal / Bottom Sheet Overlay Container -->
+    <div id="modal-overlay" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+      <div id="modal-content" class="w-full sm:max-w-[372px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border animate-modal max-h-[88%] overflow-y-auto app-scroll"
+           style="background-color: var(--bg-surface); border-color: var(--color-outline); color: var(--text-primary);">
+      </div>
+    </div>
+  </div>
+
+  <!-- Stakeholder Screen Flow & Design System Modal (Outside phone frame) -->
+  <div id="flow-doc-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#F8F6F1] text-[#292722] border border-[#DED8CE] rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-[#DED8CE]">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#765C43]">Dokumentasi Produk & Arsitektur UX</span>
+          <h2 class="font-serif text-xl font-semibold mt-0.5">Lembara — Alur Layar & Sistem Desain</h2>
+        </div>
+        <button onclick="toggleFlowDocModal(false)" class="p-2 rounded-full hover:bg-[#EFEAE2] transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-5 mt-5 text-sm leading-relaxed">
+        <div>
+          <h3 class="font-semibold text-[#765C43] mb-1.5">1. Filosofi Desain: Modern Editorial Minimalism</h3>
+          <p class="text-[#777168]">Dirancang khusus untuk pembaca Indonesia dengan nuansa kertas hangat (<em>#F8F6F1</em>), tipografi antarmuka <strong>Inter</strong> yang bersih, serta tipografi editorial <strong>Lora</strong> untuk kutipan dan refleksi mendalam. Bebas dari elemen gamifikasi yang bising agar fokus utama tetap pada perenungan pasca-membaca.</p>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-[#765C43] mb-2">2. Peta Navigasi 3-Tab & Layar Kontekstual</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-2xl bg-white border border-[#DED8CE]">
+              <div class="font-semibold text-[#292722] mb-1">Tab 1: Beranda</div>
+              <p class="text-[#777168]">Sapaan hangat, kartu fokus <em>Sedang Dibaca</em>, ringkasan statistik, akses <em>Koleksi Kutipan</em>, & jurnal terbaru.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-white border border-[#DED8CE]">
+              <div class="font-semibold text-[#292722] mb-1">Tab 2: Koleksi</div>
+              <p class="text-[#777168]">Pencarian instan, filter status baca (Semua, Sedang Dibaca, Ingin Dibaca, Selesai, Ditunda), & FAB Tambah Buku.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-white border border-[#DED8CE]">
+              <div class="font-semibold text-[#292722] mb-1">Tab 3: Jurnal</div>
+              <p class="text-[#777168]">Riwayat catatan bacaan, filter berdasarkan buku/jenis, & tombol Buat Jurnal bebas distraksi.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-[#765C43] mb-1.5">3. Validasi Alur Perjalanan Pengguna (End-to-End)</h3>
+          <div class="p-3.5 rounded-2xl bg-[#EFEAE2]/70 border border-[#DED8CE] text-xs font-medium text-[#292722] flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-1 rounded-lg bg-white">Beranda</span> →
+            <span class="px-2 py-1 rounded-lg bg-white">Koleksi</span> →
+            <span class="px-2 py-1 rounded-lg bg-white">Detail Buku</span> →
+            <span class="px-2 py-1 rounded-lg bg-white">Perbarui Progres</span> →
+            <span class="px-2 py-1 rounded-lg bg-white">Editor Jurnal</span> →
+            <span class="px-2 py-1 rounded-lg bg-white">Simpan & Riwayat</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button onclick="toggleFlowDocModal(false)" class="px-5 py-2.5 rounded-full bg-[#765C43] text-white font-medium text-xs hover:opacity-95 transition">
+            Kembali ke Prototipe
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INITIAL SAMPLE DATA (Bahasa Indonesia, Original Editorial Reflections)
+    // =========================================================================
+    const INITIAL_BOOKS = [
+      {
+        id: 'book-1',
+        title: 'Filosofi Teras',
+        author: 'Henry Manampiring',
+        status: 'Sedang Dibaca',
+        currentPage: 142,
+        totalPages: 320,
+        year: '2018',
+        publisher: 'Penerbit Buku Kompas',
+        category: 'Filsafat Praktis',
+        isbn: '978-602-412-518-9',
+        coverTheme: 'terracotta',
+        addedAt: '2026-11-28'
+      },
+      {
+        id: 'book-2',
+        title: 'Atomic Habits',
+        author: 'James Clear',
+        status: 'Selesai',
+        currentPage: 352,
+        totalPages: 352,
+        year: '2019',
+        publisher: 'Gramedia Pustaka Utama',
+        category: 'Pengembangan Diri',
+        isbn: '978-602-06-3317-6',
+        coverTheme: 'navy',
+        addedAt: '2026-10-12'
+      },
+      {
+        id: 'book-3',
+        title: 'The Little Prince',
+        author: 'Antoine de Saint-Exupéry',
+        status: 'Selesai',
+        currentPage: 112,
+        totalPages: 112,
+        year: '1943',
+        publisher: 'Gramedia Pustaka Utama',
+        category: 'Sastra Klasik',
+        isbn: '978-979-22-8410-2',
+        coverTheme: 'sage',
+        addedAt: '2026-09-04'
+      },
+      {
+        id: 'book-4',
+        title: 'Laut Bercerita',
+        author: 'Leila S. Chudori',
+        status: 'Ingin Dibaca',
+        currentPage: 0,
+        totalPages: 379,
+        year: '2017',
+        publisher: 'Kepustakaan Populer Gramedia',
+        category: 'Fiksi Sejarah',
+        isbn: '978-602-424-694-5',
+        coverTheme: 'ocean',
+        addedAt: '2026-12-05'
+      }
+    ];
+
+    const INITIAL_JOURNALS = [
+      {
+        id: 'jrn-1',
+        bookId: 'book-1',
+        title: 'Belajar Memilah Hal yang Ada di Bawah Kendali',
+        type: 'Refleksi',
+        chapter: 'Bab 4 — Dikotomi Kendali',
+        page: '138',
+        content: 'Hari ini membaca bagian tentang dikotomi kendali terasa begitu menenangkan. Selama ini terlalu banyak energi habis untuk mencemaskan reaksi orang lain dan cuaca keadaan yang memang tidak bisa diatur. Fokus kembali pada niat, sikap, dan respons diri sendiri memberi ruang napas yang jauh lebih lega di tengah minggu yang padat.',
+        quoteText: '',
+        createdAt: '13 Des 2026',
+        isDraft: false
+      },
+      {
+        id: 'jrn-2',
+        bookId: 'book-1',
+        title: 'Latihan STAR untuk Meredam Emosi Sesaat',
+        type: 'Catatan Bab',
+        chapter: 'Bab 6 — Mengendalikan Emosi',
+        page: '119',
+        content: 'Metode berhenti sejenak (Stop), berpikir jernih (Think), menilai apakah pikiran kita rasional (Assess), lalu merespons (Respond) sangat praktis diterapkan saat menghadapi kemacetan atau pesan kerja yang mendadak.',
+        quoteText: '',
+        createdAt: '09 Des 2026',
+        isDraft: false
+      },
+      {
+        id: 'jrn-3',
+        bookId: 'book-2',
+        title: 'Identitas Baru Lebih Kuat dari Sekadar Target',
+        type: 'Refleksi',
+        chapter: 'Bab 2 — Cara Kebiasaan Membentuk Identitas',
+        page: '41',
+        content: 'Alih-alih berkata "saya ingin menamatkan 20 buku tahun ini", jauh lebih bermakna jika menggeser cara pandang menjadi "saya adalah seorang pembaca yang meluangkan 20 menit setiap malam sebelum tidur". Perubahan kecil satu persen setiap hari benar-benar terasa efek majemuknya.',
+        quoteText: '',
+        createdAt: '25 Nov 2026',
+        isDraft: false
+      },
+      {
+        id: 'jrn-4',
+        bookId: 'book-3',
+        title: 'Tentang Menjinakkan Waktu dan Makna Kehadiran',
+        type: 'Kutipan',
+        chapter: 'Bab XXI',
+        page: '87',
+        content: 'Pertemuan pangeran kecil dengan rubah mengingatkan bahwa ikatan yang bermakna selalu membutuhkan kesabaran dan waktu yang dicurahkan secara tulus. Sesuatu menjadi berharga justru karena perhatian yang kita berikan kepadanya.',
+        quoteText: 'Hal-hal paling berharga dalam hidup sering kali tak tampak oleh mata, melainkan hanya bisa dirasakan oleh hati yang jernih.',
+        createdAt: '14 Okt 2026',
+        isDraft: false
+      }
+    ];
+
+    const INITIAL_QUOTES = [
+      {
+        id: 'qt-1',
+        bookId: 'book-1',
+        page: '74',
+        quote: 'Bukan peristiwanya yang mengguncang ketenangan batin kita, melainkan penilaian dan tafsir kita sendiri terhadap peristiwa tersebut.',
+        reflection: 'Pengingat lembut setiap kali rencana harian tidak berjalan mulus; kita selalu punya jeda untuk memilih cara memaknainya.',
+        createdAt: '11 Des 2026'
+      },
+      {
+        id: 'qt-2',
+        bookId: 'book-2',
+        page: '27',
+        quote: 'Kita tidak pernah naik setinggi harapan kita, melainkan turun ke tingkat sistem dan kebiasaan harian yang kita bangun.',
+        reflection: 'Menyiapkan buku di atas bantal sejak pagi terbukti jauh lebih efektif daripada sekadar berniat membaca.',
+        createdAt: '22 Nov 2026'
+      },
+      {
+        id: 'qt-3',
+        bookId: 'book-3',
+        page: '87',
+        quote: 'Hal-hal paling berharga dalam hidup sering kali tak tampak oleh mata, melainkan hanya bisa dirasakan oleh hati yang jernih.',
+        reflection: 'Catatan dari percakapan bersama rubah tentang kesetiaan dan tanggung jawab atas apa yang telah kita sayangi.',
+        createdAt: '14 Okt 2026'
+      }
+    ];
+
+    const PRESET_BOOK_CATALOG = [
+      {
+        title: 'Bumi Manusia',
+        author: 'Pramoedya Ananta Toer',
+        totalPages: 535,
+        year: '1980',
+        publisher: 'Lentera Dipantara',
+        category: 'Sastra Indonesia',
+        isbn: '978-979-97312-3-4',
+        coverTheme: 'amber'
+      },
+      {
+        title: 'Pulang',
+        author: 'Leila S. Chudori',
+        totalPages: 464,
+        year: '2012',
+        publisher: 'Kepustakaan Populer Gramedia',
+        category: 'Fiksi Sejarah',
+        isbn: '978-979-91-0515-8',
+        coverTheme: 'terracotta'
+      },
+      {
+        title: 'Madilog',
+        author: 'Tan Malaka',
+        totalPages: 560,
+        year: '1943',
+        publisher: 'Narasi',
+        category: 'Filsafat & Pemikiran',
+        isbn: '978-979-168-358-6',
+        coverTheme: 'charcoal'
+      },
+      {
+        title: 'Negeri 5 Menara',
+        author: 'Ahmad Fuadi',
+        totalPages: 423,
+        year: '2009',
+        publisher: 'Gramedia Pustaka Utama',
+        category: 'Novel Inspiratif',
+        isbn: '978-979-22-4861-6',
+        coverTheme: 'sage'
+      }
+    ];
+
+    const COVER_THEMES = {
+      terracotta: { bg: '#8C4A32', accent: '#E8C5B0', text: '#FDF8F5', pattern: 'arch' },
+      navy:       { bg: '#27384C', accent: '#D8B47C', text: '#F7F4EE', pattern: 'lines' },
+      sage:       { bg: '#4E6B56', accent: '#E6DFCE', text: '#FAF8F3', pattern: 'circle' },
+      ocean:      { bg: '#2B5468', accent: '#BFD8E2', text: '#F4F9FB', pattern: 'wave' },
+      amber:      { bg: '#7A5B36', accent: '#EAD7B7', text: '#FCF9F2', pattern: 'frame' },
+      charcoal:   { bg: '#322F2B', accent: '#C9B396', text: '#F4EFE6', pattern: 'lines' }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      theme: 'light', // 'light' | 'dark'
+      activeTab: 'beranda', // 'beranda' | 'koleksi' | 'jurnal'
+      currentScreen: 'beranda', // 'beranda' | 'koleksi' | 'jurnal' | 'book-detail' | 'journal-editor' | 'quotes' | 'add-book' | 'profile'
+      previousScreen: 'beranda',
+      selectedBookId: 'book-1',
+      editingJournalId: null,
+      editorPresetBookId: null,
+      editorDraft: null,
+      editorDirty: false,
+
+      // Filters & Search
+      librarySearch: '',
+      libraryFilter: 'Semua',
+      journalSearch: '',
+      journalBookFilter: 'Semua',
+      journalTypeFilter: 'Semua',
+      quoteSearch: '',
+      quoteBookFilter: 'Semua',
+
+      // Settings
+      language: 'Bahasa Indonesia',
+      pinLock: false,
+      autoBackup: true,
+
+      // Core Data
+      user: {
+        name: 'Raka Pratama',
+        bio: 'Pembaca santai penikmat kopi tubruk, filsafat Stoa, dan sastra Nusantara.',
+        streakDays: 14
+      },
+      books: JSON.parse(JSON.stringify(INITIAL_BOOKS)),
+      journals: JSON.parse(JSON.stringify(INITIAL_JOURNALS)),
+      quotes: JSON.parse(JSON.stringify(INITIAL_QUOTES))
+    };
+
+    // =========================================================================
+    // 3. HELPER FUNCTIONS & BOOK COVER ART GENERATOR
+    // =========================================================================
+    function getGreeting() {
+      const hour = new Date().getHours();
+      if (hour < 11) return 'Selamat Pagi';
+      if (hour < 15) return 'Selamat Siang';
+      if (hour < 18) return 'Selamat Sore';
+      return 'Selamat Malam';
+    }
+
+    function getBookById(id) {
+      return state.books.find(b => b.id === id) || state.books[0];
+    }
+
+    function getProgressPercent(book) {
+      if (!book || !book.totalPages || book.totalPages <= 0) return 0;
+      return Math.min(100, Math.round((book.currentPage / book.totalPages) * 100));
+    }
+
+    function getStatusBadgeStyle(status) {
+      switch (status) {
+        case 'Sedang Dibaca':
+          return 'background-color: rgba(118, 92, 67, 0.14); color: var(--color-primary); border-color: rgba(118, 92, 67, 0.25);';
+        case 'Selesai':
+          return 'background-color: rgba(82, 118, 91, 0.15); color: var(--color-success); border-color: rgba(82, 118, 91, 0.28);';
+        case 'Ingin Dibaca':
+          return 'background-color: var(--bg-surface-var); color: var(--text-secondary); border-color: var(--color-outline);';
+        case 'Ditunda':
+          return 'background-color: rgba(180, 83, 75, 0.12); color: var(--color-error); border-color: rgba(180, 83, 75, 0.25);';
+        default:
+          return 'background-color: var(--bg-surface-var); color: var(--text-secondary);';
+      }
+    }
+
+    function renderBookCover(book, size = 'md') {
+      const theme = COVER_THEMES[book.coverTheme] || COVER_THEMES.terracotta;
+      const sizeClasses = {
+        xs: 'w-9 h-12 rounded-md text-[6px] p-1',
+        sm: 'w-14 h-20 rounded-lg text-[8px] p-1.5',
+        md: 'w-20 h-28 rounded-xl text-[10px] p-2.5',
+        grid: 'w-full aspect-[2/3] rounded-xl text-xs p-3.5',
+        lg: 'w-36 h-52 rounded-2xl text-sm p-4'
+      }[size] || 'w-20 h-28 rounded-xl text-[10px] p-2.5';
+
+      const showDetails = size === 'grid' || size === 'lg' || size === 'md';
+
+      let motifSvg = '';
+      if (theme.pattern === 'arch') {
+        motifSvg = `<svg class="w-full h-full opacity-25" viewBox="0 0 100 100" fill="none">
+          <path d="M20 95V45C20 28.4315 33.4315 15 50 15C66.5685 15 80 28.4315 80 45V95" stroke="${theme.accent}" stroke-width="2"/>
+          <circle cx="50" cy="45" r="12" stroke="${theme.accent}" stroke-width="1.5"/>
+        </svg>`;
+      } else if (theme.pattern === 'lines') {
+        motifSvg = `<svg class="w-full h-full opacity-25" viewBox="0 0 100 100" fill="none">
+          <line x1="15" y1="25" x2="85" y2="25" stroke="${theme.accent}" stroke-width="1.5"/>
+          <line x1="15" y1="35" x2="65" y2="35" stroke="${theme.accent}" stroke-width="1.5"/>
+          <rect x="15" y="50" width="70" height="35" rx="2" stroke="${theme.accent}" stroke-width="1.5"/>
+        </svg>`;
+      } else if (theme.pattern === 'circle') {
+        motifSvg = `<svg class="w-full h-full opacity-30" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="28" stroke="${theme.accent}" stroke-width="1.5"/>
+          <circle cx="50" cy="50" r="14" fill="${theme.accent}" fill-opacity="0.3"/>
+        </svg>`;
+      } else if (theme.pattern === 'wave') {
+        motifSvg = `<svg class="w-full h-full opacity-25" viewBox="0 0 100 100" fill="none">
+          <path d="M10 60Q30 45 50 60T90 60" stroke="${theme.accent}" stroke-width="2"/>
+          <path d="M10 74Q30 59 50 74T90 74" stroke="${theme.accent}" stroke-width="2"/>
+        </svg>`;
+      } else {
+        motifSvg = `<svg class="w-full h-full opacity-25" viewBox="0 0 100 100" fill="none">
+          <rect x="14" y="14" width="72" height="72" stroke="${theme.accent}" stroke-width="1.5"/>
+        </svg>`;
+      }
+
+      return `
+        <div class="book-cover-spine relative overflow-hidden flex flex-col justify-between select-none shrink-0 ${sizeClasses}"
+             style="background-color: ${theme.bg}; color: ${theme.text};">
+          <div class="absolute inset-0 pointer-events-none">${motifSvg}</div>
+          <div class="relative z-10">
+            ${showDetails ? `<div class="uppercase tracking-widest opacity-75 truncate" style="font-size: ${size === 'lg' ? '8px' : '6px'}; color: ${theme.accent};">${escapeHtml(book.author)}</div>` : ''}
+            <div class="font-serif font-semibold leading-tight mt-0.5 line-clamp-3" style="font-size: ${size === 'lg' ? '15px' : size === 'grid' ? '13px' : size === 'md' ? '10px' : '7px'};">
+              ${escapeHtml(book.title)}
+            </div>
+          </div>
+          ${showDetails ? `
+            <div class="relative z-10 flex items-center justify-between pt-1 border-t" style="border-color: rgba(255,255,255,0.16);">
+              <span class="opacity-75 font-serif italic" style="font-size: ${size === 'lg' ? '9px' : '7px'};">Lembara</span>
+              <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${theme.accent};"></span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'default') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'sparkles';
+      const accentColor = type === 'success' ? '#6C9A77' : type === 'error' ? '#D46A62' : '#D1B89C';
+
+      toast.className = 'flex items-center gap-2.5 px-4 py-2.5 rounded-2xl shadow-lg text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0';
+      toast.style.backgroundColor = '#292722';
+      toast.style.color = '#F8F6F1';
+      toast.style.border = '1px solid rgba(255,255,255,0.1)';
+
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-4 h-4 shrink-0" style="color: ${accentColor};"></i>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-1');
+        setTimeout(() => toast.remove(), 280);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & THEME CONTROLS
+    // =========================================================================
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      const frame = document.getElementById('app-frame');
+      const toolbarBtn = document.getElementById('toolbar-theme-btn');
+
+      if (state.theme === 'dark') {
+        frame.classList.add('dark-theme');
+        document.body.classList.add('dark-backdrop');
+        if (toolbarBtn) {
+          toolbarBtn.innerHTML = `<i data-lucide="sun" class="w-3.5 h-3.5 text-[#765C43]"></i><span>Mode Terang</span>`;
+        }
+      } else {
+        frame.classList.remove('dark-theme');
+        document.body.classList.remove('dark-backdrop');
+        if (toolbarBtn) {
+          toolbarBtn.innerHTML = `<i data-lucide="moon" class="w-3.5 h-3.5 text-[#765C43]"></i><span>Mode Gelap</span>`;
+        }
+      }
+      renderCurrentScreen();
+      showToast(state.theme === 'dark' ? 'Tema Gelap diaktifkan' : 'Tema Terang diaktifkan');
+    }
+
+    function toggleFlowDocModal(show) {
+      const modal = document.getElementById('flow-doc-modal');
+      if (show) {
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function navigateTab(tab) {
+      state.activeTab = tab;
+      state.currentScreen = tab;
+      renderCurrentScreen();
+    }
+
+    function navigateScreen(screen, params = {}) {
+      state.previousScreen = state.currentScreen;
+      state.currentScreen = screen;
+
+      if (params.bookId) state.selectedBookId = params.bookId;
+      if (params.editingJournalId !== undefined) state.editingJournalId = params.editingJournalId;
+      if (params.editorPresetBookId !== undefined) state.editorPresetBookId = params.editorPresetBookId;
+
+      if (['beranda', 'koleksi', 'jurnal'].includes(screen)) {
+        state.activeTab = screen;
+      }
+      renderCurrentScreen();
+    }
+
+    function goBack() {
+      const target = ['beranda', 'koleksi', 'jurnal'].includes(state.previousScreen)
+        ? state.previousScreen
+        : state.activeTab;
+      navigateScreen(target);
+    }
+
+    function updateBottomNavUI() {
+      const nav = document.getElementById('bottom-nav');
+      // Hide bottom nav in distraction-free Journal Editor
+      if (state.currentScreen === 'journal-editor') {
+        nav.classList.add('hidden');
+        return;
+      }
+      nav.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tab = btn.getAttribute('data-tab');
+        const pill = btn.querySelector('.nav-pill');
+        const isActive = state.activeTab === tab;
+
+        if (isActive) {
+          btn.style.color = 'var(--color-primary)';
+          pill.style.backgroundColor = 'rgba(165, 139, 112, 0.22)';
+        } else {
+          btn.style.color = 'var(--text-secondary)';
+          pill.style.backgroundColor = 'transparent';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. SCREEN RENDERERS
+    // =========================================================================
+    function renderCurrentScreen() {
+      const container = document.getElementById('screen-container');
+      container.scrollTop = 0;
+
+      switch (state.currentScreen) {
+        case 'beranda':
+          container.innerHTML = renderHomeScreen();
+          break;
+        case 'koleksi':
+          container.innerHTML = renderLibraryScreen();
+          break;
+        case 'book-detail':
+          container.innerHTML = renderBookDetailScreen();
+          break;
+        case 'jurnal':
+          container.innerHTML = renderJournalScreen();
+          break;
+        case 'journal-editor':
+          container.innerHTML = renderJournalEditorScreen();
+          break;
+        case 'quotes':
+          container.innerHTML = renderQuotesScreen();
+          break;
+        case 'add-book':
+          container.innerHTML = renderAddBookScreen();
+          break;
+        case 'profile':
+          container.innerHTML = renderProfileScreen();
+          break;
+      }
+
+      updateBottomNavUI();
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 1: BERANDA (HOME)
+    // -------------------------------------------------------------------------
+    function renderHomeScreen() {
+      const currentBook = state.books.find(b => b.status === 'Sedang Dibaca') || state.books[0];
+      const progress = getProgressPercent(currentBook);
+      const completedCount = state.books.filter(b => b.status === 'Selesai').length;
+      const journalCount = state.journals.filter(j => !j.isDraft).length;
+      const totalPagesRead = state.books.reduce((acc, b) => acc + (Number(b.currentPage) || 0), 0);
+      const recentJournals = state.journals.slice(0, 3);
+
+      return `
+        <div class="px-5 pt-4 pb-24 space-y-6 animate-screen">
+          <!-- Header: Greeting & Profile Avatar -->
+          <header class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium" style="color: var(--text-secondary);">${getGreeting()}, Raka</p>
+              <h1 class="font-serif text-[22px] font-semibold tracking-tight mt-0.5">Lembara</h1>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="navigateScreen('quotes')"
+                      class="px-3 py-2 rounded-full text-xs font-medium flex items-center gap-1.5 border transition active:scale-95"
+                      style="background-color: var(--bg-surface); border-color: var(--color-outline); color: var(--color-primary);">
+                <i data-lucide="quote" class="w-3.5 h-3.5"></i>
+                <span>Kutipan (${state.quotes.length})</span>
+              </button>
+              <button onclick="navigateScreen('profile')" aria-label="Profil dan Pengaturan"
+                      class="w-10 h-10 rounded-full flex items-center justify-center font-serif font-semibold text-sm border transition active:scale-95"
+                      style="background-color: var(--bg-surface-var); border-color: var(--color-outline); color: var(--color-primary);">
+                RP
+              </button>
+            </div>
+          </header>
+
+          <!-- Compact Reading Summary Strip -->
+          <section class="grid grid-cols-3 gap-2.5">
+            <div onclick="navigateTab('koleksi')" class="cursor-pointer p-3 rounded-2xl border transition active:scale-[0.98]"
+                 style="background-color: var(--bg-surface); border-color: var(--color-outline); box-shadow: var(--shadow-card);">
+              <div class="flex items-center justify-between mb-1">
+                <i data-lucide="book-check" class="w-4 h-4" style="color: var(--color-success);"></i>
+                <span class="text-[10px]" style="color: var(--text-secondary);">Buku</span>
+              </div>
+              <div class="text-lg font-bold">${completedCount}</div>
+              <div class="text-[11px]" style="color: var(--text-secondary);">Selesai</div>
+            </div>
+
+            <div onclick="navigateTab('jurnal')" class="cursor-pointer p-3 rounded-2xl border transition active:scale-[0.98]"
+                 style="background-color: var(--bg-surface); border-color: var(--color-outline); box-shadow: var(--shadow-card);">
+              <div class="flex items-center justify-between mb-1">
+                <i data-lucide="pen-line" class="w-4 h-4" style="color: var(--color-primary);"></i>
+                <span class="text-[10px]" style="color: var(--text-secondary);">Jurnal</span>
+              </div>
+              <div class="text-lg font-bold">${journalCount}</div>
+              <div class="text-[11px]" style="color: var(--text-secondary);">Catatan</div>
+            </div>
+
+            <div onclick="navigateScreen('profile')" class="cursor-pointer p-3 rounded-2xl border transition active:scale-[0.98]"
+                 style="background-color: var(--bg-surface); border-color: var(--color-outline); box-shadow: var(--shadow-card);">
+              <div class="flex items-center justify-between mb-1">
+                <i data-lucide="layers" class="w-4 h-4" style="color: var(--color-secondary);"></i>
+                <span class="text-[10px]" style="color: var(--text-secondary);">Total</span>
+              </div>
+              <div class="text-lg font-bold">${totalPagesRead}</div>
+              <div class="text-[11px]" style="color: var(--text-secondary);">Halaman</div>
+            </div>
+          </section>
+
+          <!-- HERO CARD: Sedang Dibaca (Strongest Visual Emphasis) -->
+          <section>
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--color-primary);">Sedang Dibaca</span>
+              <button onclick="navigateTab('koleksi')" class="text-xs font-medium flex items-center gap-0.5" style="color: var(--text-secondary);">
+                <span>Semua Koleksi</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="rounded-[22px] p-4 border transition"
+                 style="background-color: var(--bg-surface); border-color: var(--color-outline); box-shadow: var(--shadow-hero);">
+              <div class="flex gap-4 cursor-pointer" onclick="navigateScreen('book-detail', { bookId: '${currentBook.id}' })">
+                ${renderBookCover(currentBook, 'md')}
+                <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                  <div>
+                    <span class="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full mb-1.5"
+                          style="background-color: var(--bg-surface-var); color: var(--text-secondary);">
+                      ${escapeHtml(currentBook.category)}
+                    </span>
+                    <h2 class="font-serif text-[17px] font-semibold leading-snug truncate">${escapeHtml(currentBook.title)}</h2>
+                    <p class="text-xs mt-0.5 truncate" style="color: var(--text-secondary);">${escapeHtml(currentBook.author)}</p>
+                  </div>
+
+                  <div class="mt-3">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="font-medium">Hal. ${currentBook.currentPage} <span style="color: var(--text-secondary);">dari ${currentBook.totalPages}</span></span>
+                      <span class="font-semibold" style="color: var(--color-primary);">${progress}%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-surface-var);">
+                      <div class="h-full rounded-full transition-all duration-500" style="width: ${progress}%; background-color: var(--color-primary);"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Primary & Quick Journal Actions -->
+              <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3.5 border-t" style="border-color: var(--color-outline);">
+                <button onclick="openProgressModal('${currentBook.id}')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+                        style="background-color: var(--color-primary); color: var(--bg-app);">
+                  <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+                  <span>Lanjut Membaca</span>
+                </button>
+                <button onclick="openJournalEditor(null, '${currentBook.id}')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition active:scale-[0.98]"
+                        style="background-color: var(--bg-surface-var); border-color: var(--color-outline); color: var(--text-primary);">
+                  <i data-lucide="feather" class="w-4 h-4" style="color: var(--color-primary);"></i>
+                  <span>Tulis Jurnal</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recent Journal Section -->
+          <section>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="font-serif text-base font-semibold">Jurnal Terbaru</h2>
+                <p class="text-[11px]" style="color: var(--text-secondary);">Jejak pikiran dari halaman yang telah dibaca</p>
+              </div>
+              <button onclick="openJournalEditor()"
+                      class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1 transition active:scale-95"
+                      style="background-color: var(--bg-surface-var); color: var(--color-primary);">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Tulis</span>
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              ${recentJournals.map(j => {
+                const book = getBookById(j.bookId);
+                return `
+                  <article onclick="openJournalEditor('${j.id}')"
+                           class="cursor-pointer p-4 rounded-2xl border transition active:scale-[0.99]"
+                           style="background-color: var(--bg-surface); border-color: var(--color-outline); box-shadow: var(--shadow-card);">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full"
+                            style="background-color: var(--bg-surface-var); color: var(--color-primary);">
+                        ${escapeHtml(j.type)}
+                      </span>
+                      <span class="text-[11px]" style="color: var(--text-secondary);">${escapeHtml(j.createdAt)}</span>
+                    </div>
+                    <h3 class="font-serif text-sm font-semibold leading-snug mb-1.5">${escapeHtml(j.title)}</h3>
+                    <p class="text-xs leading-relaxed line-clamp-2 mb-3" style="color: var(--text-secondary);">
+                      ${escapeHtml(j.content)}
+                    </p>
+                    <div class="flex items-center justify-between pt-2.5 border-t text-[11px]" style="border-color: var(--color-outline); color: var(--text-secondary);">
+                      <div class="flex items-center gap-1.5 truncate">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0" style="color: var(--color-secondary);"></i>
+                        <span class="truncate font-medium">${escapeHtml(book.title)}</span>
+                      </div>
+                      ${j.page ? `<span class="shrink-0">Hal. ${escapeHtml(j.page)}</span>` : ''}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+
+        <!-- Floating Quick Write Action -->
+        <button onclick="openJournalEditor()"
+                class="fixed sm:absolute bottom-20 right-5 z-20 px-4 py-3 rounded-full shadow-lg flex items-center gap-2 text-xs font-semibold transition active:scale-95"
+                style="background-color: var(--color-primary); color: var(--bg-app); box-shadow: 0 8px 20px rgba(118, 92, 67, 0.35);">
+          <i data-lucide="feather" class="w-4 h-4"></i>
+          <span>Tulis Jurnal</span>
+        </button>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 2: KOLEKSI (LIBRARY)
+    // -------------------------------------------------------------------------
+    function renderLibraryScreen() {
+      const filters = ['Semua', 'Sedang Dibaca', 'Ingin Dibaca', 'Selesai', 'Ditunda'];
+      const filteredBooks = state.books.filter(book => {
+        const matchesFilter = state.libraryFilter === 'Semua' || book.status === state.libraryFilter;
+        const q = state.librarySearch.trim().toLowerCase();
+        const matchesSearch = !q || book.title.toLowerCase().includes(q) || book.author.toLowerCase().includes(q);
+        return matchesFilter && matchesSearch;
+      });
+
+      return `
+        <div class="px-5 pt-4 pb-24 space-y-4 animate-screen">
+          <!-- Header -->
+          <header class="flex items-center justify-between">
+            <div>
+              <h1 class="font-serif text-[22px] font-semibold tracking-tight">Koleksi Buku</h1>
+              <p class="text-xs mt-0.5" style="color: var(--text-secondary);">${state.books.length} buku tersimpan di rak pribadimu</p>
+            </div>
+          </header>
+
+          <!-- Search Input -->
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--text-secondary);"></i>
+            <input type="text"
+                   value="${escapeHtml(state.librarySearch)}"
+                   oninput="handleLibrarySearch(this.value)"
+                   placeholder="Cari judul buku atau nama penulis..."
+                   class="w-full pl-10 pr-9 py-2.5 rounded-2xl text-xs border outline-none transition"
+                   style="background-color: var(--bg-surface); border-color: var(--color-outline); color: var(--text-primary);" />
+            ${state.librarySearch ? `
+              <button onclick="handleLibrarySearch('')" class="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full" style="color: var(--text-secondary);">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${filters.map(f => {
+              const active = state.libraryFilter === f;
+              return `
+                <button onclick="setLibraryFilter('${f}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition active:scale-95"
+                        style="${active
+                          ? 'background-color: var(--color-primary); color: var(--bg-app); border-color: var(--color-primary);'
+                          : 'background-color: var(--bg-surface); color: var(--text-secondary); border-color: var(--color-outline);'}">
+                  ${f}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Responsive Book Grid -->
+          ${filteredBooks.length === 0 ? `
+            <div class="py-14 px-6 text-center rounded-3xl border mt-2"
+                 style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+              <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background-color: var(--bg-surface-var);">
+                <i data-lucide="book-x" class="w-6 h-6" style="color: var(--color-primary);"></i>
+              </div>
+              <h3 class="font-serif text-base font-semibold mb-1">Buku Tidak Ditemukan</h3>
+              <p class="text-xs leading-relaxed mb-4" style="color: var(--text-secondary);">
+                Tidak ada buku yang cocok dengan filter atau kata kunci pencarianmu saat ini.
+              </p>
+              <button onclick="resetLibraryFilters()" class="px-4 py-2 rounded-full text-xs font-semibold"
+                      style="background-color: var(--color-primary); color: var(--bg-app);">
+                Atur Ulang Filter
+              </button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-2 gap-3.5 pt-1">
+              ${filteredBooks.map(book => {
+                const pct = getProgressPercent(book);
+                return `
+                  <article onclick="navigateScreen('book-detail', { bookId: '${book.id}' })"
+                           class="cursor-pointer rounded-2xl p-3 border flex flex-col justify-between transition active:scale-[0.98]"
+                           style="background-color: var(--bg-surface); border-color: var(--color-outline); box-shadow: var(--shadow-card);">
+                    <div>
+                      ${renderBookCover(book, 'grid')}
+                      <h3 class="font-serif text-sm font-semibold leading-snug mt-3 line-clamp-2">${escapeHtml(book.title)}</h3>
+                      <p class="text-[11px] mt-0.5 truncate" style="color: var(--text-secondary);">${escapeHtml(book.author)}</p>
+                    </div>
+
+                    <div class="mt-3 pt-2.5 border-t space-y-2" style="border-color: var(--color-outline);">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-medium px-2 py-0.5 rounded-full border truncate" style="${getStatusBadgeStyle(book.status)}">
+                          ${escapeHtml(book.status)}
+                        </span>
+                        <span class="text-[10px] font-semibold" style="color: var(--text-secondary);">${pct}%</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-surface-var);">
+                        <div class="h-full rounded-full" style="width: ${pct}%; background-color: var(--color-primary);"></div>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- Add Book Floating Action Button -->
+        <button onclick="navigateScreen('add-book')"
+                class="fixed sm:absolute bottom-20 right-5 z-20 px-4 py-3 rounded-full shadow-lg flex items-center gap-2 text-xs font-semibold transition active:scale-95"
+                style="background-color: var(--color-primary); color: var(--bg-app); box-shadow: 0 8px 20px rgba(118, 92, 67, 0.35);">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Tambah Buku</span>
+        </button>
+      `;
+    }
+
+    function handleLibrarySearch(val) {
+      state.librarySearch = val;
+      renderCurrentScreen();
+    }
+
+    function setLibraryFilter(filter) {
+      state.libraryFilter = filter;
+      renderCurrentScreen();
+    }
+
+    function resetLibraryFilters() {
+      state.librarySearch = '';
+      state.libraryFilter = 'Semua';
+      renderCurrentScreen();
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 3: BOOK DETAILS (CONTEXTUAL SCREEN)
+    // -------------------------------------------------------------------------
+    function renderBookDetailScreen() {
+      const book = getBookById(state.selectedBookId);
+      const pct = getProgressPercent(book);
+      const relatedJournals = state.journals.filter(j => j.bookId === book.id);
+      const relatedQuotes = state.quotes.filter(q => q.bookId === book.id);
+      const statuses = ['Sedang Dibaca', 'Ingin Dibaca', 'Selesai', 'Ditunda'];
+
+      return `
+        <div class="pb-24 animate-screen">
+          <!-- Top Contextual App Bar -->
+          <div class="sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b backdrop-blur-md"
+               style="background-color: var(--bg-app); border-color: var(--color-outline);">
+            <button onclick="goBack()" class="p-2 rounded-full transition active:scale-90" style="background-color: var(--bg-surface-var);">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <span class="text-xs font-semibold">Detail Buku</span>
+            <button onclick="confirmDeleteBook('${book.id}')" class="p-2 rounded-full transition active:scale-90" style="color: var(--color-error);" title="Hapus Buku">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="px-5 pt-5 space-y-6">
+            <!-- Hero Book Presentation -->
+            <div class="flex flex-col items-center text-center">
+              ${renderBookCover(book, 'lg')}
+              <h1 class="font-serif text-xl font-semibold mt-4 leading-snug">${escapeHtml(book.title)}</h1>
+              <p class="text-xs font-medium mt-1" style="color: var(--text-secondary);">${escapeHtml(book.author)}</p>
+
+              <!-- Metadata Pills -->
+              <div class="flex flex-wrap items-center justify-center gap-2 mt-3 text-[11px]" style="color: var(--text-secondary);">
+                <span class="px-2.5 py-1 rounded-full border" style="background-color: var(--bg-surface); border-color: var(--color-outline);">${escapeHtml(book.category)}</span>
+                <span class="px-2.5 py-1 rounded-full border" style="background-color: var(--bg-surface); border-color: var(--color-outline);">${escapeHtml(book.year)}</span>
+                <span class="px-2.5 py-1 rounded-full border" style="background-color: var(--bg-surface); border-color: var(--color-outline);">${book.totalPages} Hal.</span>
+              </div>
+            </div>
+
+            <!-- Interactive Reading Status Selector -->
+            <section class="p-4 rounded-2xl border" style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+              <label class="block text-[11px] font-semibold uppercase tracking-wider mb-2.5" style="color: var(--text-secondary);">Status Membaca</label>
+              <div class="grid grid-cols-2 gap-2">
+                ${statuses.map(st => {
+                  const isSelected = book.status === st;
+                  return `
+                    <button onclick="updateBookStatus('${book.id}', '${st}')"
+                            class="py-2 px-3 rounded-xl text-xs font-medium border text-left flex items-center justify-between transition"
+                            style="${isSelected
+                              ? 'background-color: var(--color-primary); color: var(--bg-app); border-color: var(--color-primary);'
+                              : 'background-color: var(--bg-app); color: var(--text-primary); border-color: var(--color-outline);'}">
+                      <span>${st}</span>
+                      ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- Reading Progress Card -->
+            <section class="p-4 rounded-2xl border space-y-3" style="background-color: var(--bg-surface); border-color: var(--color-outline); box-shadow: var(--shadow-card);">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">Progres Membaca</span>
+                  <div class="text-base font-bold mt-0.5">Halaman ${book.currentPage} <span class="text-xs font-normal" style="color: var(--text-secondary);">dari ${book.totalPages}</span></div>
+                </div>
+                <span class="text-lg font-serif font-semibold" style="color: var(--color-primary);">${pct}%</span>
+              </div>
+
+              <div class="w-full h-2.5 rounded-full overflow-hidden" style="background-color: var(--bg-surface-var);">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: var(--color-primary);"></div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="openProgressModal('${book.id}')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition active:scale-[0.98]"
+                        style="background-color: var(--bg-surface-var); border-color: var(--color-outline); color: var(--text-primary);">
+                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5" style="color: var(--color-primary);"></i>
+                  <span>Perbarui Progres</span>
+                </button>
+                <button onclick="openJournalEditor(null, '${book.id}')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+                        style="background-color: var(--color-primary); color: var(--bg-app);">
+                  <i data-lucide="feather" class="w-3.5 h-3.5"></i>
+                  <span>Mulai Menulis</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Book Bibliographic Info -->
+            <section class="p-4 rounded-2xl border text-xs space-y-2" style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+              <div class="flex justify-between">
+                <span style="color: var(--text-secondary);">Penerbit</span>
+                <span class="font-medium">${escapeHtml(book.publisher || '-')}</span>
+              </div>
+              <div class="flex justify-between">
+                <span style="color: var(--text-secondary);">ISBN</span>
+                <span class="font-mono text-[11px]">${escapeHtml(book.isbn || '-')}</span>
+              </div>
+            </section>
+
+            <!-- Related Journal Entries -->
+            <section>
+              <div class="flex items-center justify-between mb-2.5">
+                <h2 class="font-serif text-base font-semibold">Catatan Jurnal (${relatedJournals.length})</h2>
+                <button onclick="openJournalEditor(null, '${book.id}')" class="text-xs font-semibold" style="color: var(--color-primary);">+ Tambah</button>
+              </div>
+
+              ${relatedJournals.length === 0 ? `
+                <div class="p-5 rounded-2xl border text-center" style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+                  <p class="text-xs mb-3" style="color: var(--text-secondary);">Belum ada jurnal untuk buku ini. Abadikan pemikiran pertamamu.</p>
+                  <button onclick="openJournalEditor(null, '${book.id}')" class="px-4 py-2 rounded-full text-xs font-semibold"
+                          style="background-color: var(--bg-surface-var); color: var(--color-primary);">
+                    Tulis Jurnal Pertama
+                  </button>
+                </div>
+              ` : `
+                <div class="space-y-2.5">
+                  ${relatedJournals.map(j => `
+                    <article onclick="openJournalEditor('${j.id}')" class="cursor-pointer p-3.5 rounded-2xl border transition"
+                             style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+                      <div class="flex items-center justify-between text-[10px] mb-1">
+                        <span class="font-semibold px-2 py-0.5 rounded-full" style="background-color: var(--bg-surface-var); color: var(--color-primary);">${escapeHtml(j.type)}</span>
+                        <span style="color: var(--text-secondary);">${escapeHtml(j.createdAt)} ${j.page ? `• Hal. ${escapeHtml(j.page)}` : ''}</span>
+                      </div>
+                      <h3 class="font-serif text-sm font-semibold">${escapeHtml(j.title)}</h3>
+                      <p class="text-xs mt-1 line-clamp-2" style="color: var(--text-secondary);">${escapeHtml(j.content)}</p>
+                    </article>
+                  `).join('')}
+                </div>
+              `}
+            </section>
+
+            <!-- Related Saved Quotes -->
+            ${relatedQuotes.length > 0 ? `
+              <section>
+                <h2 class="font-serif text-base font-semibold mb-2.5">Kutipan Tersimpan (${relatedQuotes.length})</h2>
+                <div class="space-y-2.5">
+                  ${relatedQuotes.map(q => `
+                    <div class="p-4 rounded-2xl border" style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+                      <p class="font-serif italic text-xs leading-relaxed">“${escapeHtml(q.quote)}”</p>
+                      <p class="text-[11px] mt-2" style="color: var(--text-secondary);">Hal. ${escapeHtml(q.page)} • ${escapeHtml(q.reflection)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateBookStatus(bookId, newStatus) {
+      const book = getBookById(bookId);
+      if (!book) return;
+      book.status = newStatus;
+      if (newStatus === 'Selesai') {
+        book.currentPage = book.totalPages;
+      }
+      renderCurrentScreen();
+      showToast(`Status diubah menjadi "${newStatus}"`, 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 4: JURNAL (JOURNAL HISTORY)
+    // -------------------------------------------------------------------------
+    function renderJournalScreen() {
+      const types = ['Semua', 'Refleksi', 'Catatan Bebas', 'Catatan Bab', 'Kutipan'];
+      const filteredJournals = state.journals.filter(j => {
+        const matchesBook = state.journalBookFilter === 'Semua' || j.bookId === state.journalBookFilter;
+        const matchesType = state.journalTypeFilter === 'Semua' || j.type === state.journalTypeFilter;
+        const q = state.journalSearch.trim().toLowerCase();
+        const book = getBookById(j.bookId);
+        const matchesSearch = !q ||
+          j.title.toLowerCase().includes(q) ||
+          j.content.toLowerCase().includes(q) ||
+          book.title.toLowerCase().includes(q);
+        return matchesBook && matchesType && matchesSearch;
+      });
+
+      return `
+        <div class="px-5 pt-4 pb-24 space-y-4 animate-screen">
+          <!-- Header -->
+          <header class="flex items-center justify-between">
+            <div>
+              <h1 class="font-serif text-[22px] font-semibold tracking-tight">Jurnal Membaca</h1>
+              <p class="text-xs mt-0.5" style="color: var(--text-secondary);">${state.journals.length} catatan refleksi tersimpan</p>
+            </div>
+            <button onclick="openJournalEditor()"
+                    class="px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition active:scale-95"
+                    style="background-color: var(--color-primary); color: var(--bg-app);">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Buat Jurnal</span>
+            </button>
+          </header>
+
+          <!-- Search Input -->
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--text-secondary);"></i>
+            <input type="text"
+                   value="${escapeHtml(state.journalSearch)}"
+                   oninput="handleJournalSearch(this.value)"
+                   placeholder="Cari judul catatan, isi refleksi, atau buku..."
+                   class="w-full pl-10 pr-8 py-2.5 rounded-2xl text-xs border outline-none"
+                   style="background-color: var(--bg-surface); border-color: var(--color-outline); color: var(--text-primary);" />
+          </div>
+
+          <!-- Filter by Book Dropdown & Type Pills -->
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <select onchange="setJournalBookFilter(this.value)"
+                        class="w-full appearance-none pl-3.5 pr-8 py-2 rounded-xl text-xs font-medium border outline-none"
+                        style="background-color: var(--bg-surface); border-color: var(--color-outline); color: var(--text-primary);">
+                  <option value="Semua" ${state.journalBookFilter === 'Semua' ? 'selected' : ''}>Semua Buku (${state.books.length})</option>
+                  ${state.books.map(b => `
+                    <option value="${b.id}" ${state.journalBookFilter === b.id ? 'selected' : ''}>${escapeHtml(b.title)}</option>
+                  `).join('')}
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-secondary);"></i>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${types.map(t => {
+                const active = state.journalTypeFilter === t;
+                return `
+                  <button onclick="setJournalTypeFilter('${t}')"
+                          class="px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap border transition"
+                          style="${active
+                            ? 'background-color: var(--color-primary); color: var(--bg-app); border-color: var(--color-primary);'
+                            : 'background-color: var(--bg-surface); color: var(--text-secondary); border-color: var(--color-outline);'}">
+                    ${t}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Journal Feed -->
+          ${filteredJournals.length === 0 ? `
+            <div class="py-12 px-6 text-center rounded-3xl border mt-2"
+                 style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+              <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background-color: var(--bg-surface-var);">
+                <i data-lucide="feather" class="w-6 h-6" style="color: var(--color-primary);"></i>
+              </div>
+              <h3 class="font-serif text-base font-semibold mb-1">Belum Ada Catatan</h3>
+              <p class="text-xs leading-relaxed mb-4" style="color: var(--text-secondary);">
+                Mulai tuliskan pemikiran, kutipan favorit, atau pelajaran berharga dari buku yang sedang kamu baca.
+              </p>
+              <button onclick="openJournalEditor()" class="px-4 py-2 rounded-full text-xs font-semibold"
+                      style="background-color: var(--color-primary); color: var(--bg-app);">
+                Tulis Jurnal Sekarang
+              </button>
+            </div>
+          ` : `
+            <div class="space-y-3.5">
+              ${filteredJournals.map(j => {
+                const book = getBookById(j.bookId);
+                return `
+                  <article class="rounded-2xl p-4 border transition"
+                           style="background-color: var(--bg-surface); border-color: var(--color-outline); box-shadow: var(--shadow-card);">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full"
+                              style="background-color: var(--bg-surface-var); color: var(--color-primary);">
+                          ${escapeHtml(j.type)}
+                        </span>
+                        ${j.isDraft ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full border" style="border-color: var(--color-outline); color: var(--text-secondary);">Draf</span>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <span class="text-[11px] mr-1" style="color: var(--text-secondary);">${escapeHtml(j.createdAt)}</span>
+                        <button onclick="openJournalEditor('${j.id}')" class="p-1.5 rounded-lg hover:opacity-75" title="Sunting Jurnal">
+                          <i data-lucide="pencil" class="w-3.5 h-3.5" style="color: var(--text-secondary);"></i>
+                        </button>
+                        <button onclick="confirmDeleteJournal('${j.id}')" class="p-1.5 rounded-lg hover:opacity-75" title="Hapus Jurnal">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5" style="color: var(--color-error);"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div onclick="openJournalEditor('${j.id}')" class="cursor-pointer">
+                      <h2 class="font-serif text-[15px] font-semibold leading-snug mb-1.5">${escapeHtml(j.title)}</h2>
+                      ${j.quoteText ? `
+                        <blockquote class="font-serif italic text-xs pl-3 py-1 my-2 border-l-2" style="border-color: var(--color-primary); color: var(--text-primary);">
+                          “${escapeHtml(j.quoteText)}”
+                        </blockquote>
+                      ` : ''}
+                      <p class="text-xs leading-relaxed line-clamp-3" style="color: var(--text-secondary);">
+                        ${escapeHtml(j.content)}
+                      </p>
+                    </div>
+
+                    <div onclick="navigateScreen('book-detail', { bookId: '${book.id}' })"
+                         class="cursor-pointer flex items-center justify-between mt-3.5 pt-2.5 border-t text-[11px]"
+                         style="border-color: var(--color-outline); color: var(--text-secondary);">
+                      <div class="flex items-center gap-2 min-w-0">
+                        ${renderBookCover(book, 'xs')}
+                        <div class="truncate">
+                          <div class="font-medium truncate" style="color: var(--text-primary);">${escapeHtml(book.title)}</div>
+                          <div class="text-[10px] truncate">${escapeHtml(j.chapter || book.author)}</div>
+                        </div>
+                      </div>
+                      ${j.page ? `<span class="shrink-0 font-medium px-2 py-0.5 rounded-md" style="background-color: var(--bg-surface-var);">Hal. ${escapeHtml(j.page)}</span>` : ''}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function handleJournalSearch(val) {
+      state.journalSearch = val;
+      renderCurrentScreen();
+    }
+    function setJournalBookFilter(bookId) {
+      state.journalBookFilter = bookId;
+      renderCurrentScreen();
+    }
+    function setJournalTypeFilter(type) {
+      state.journalTypeFilter = type;
+      renderCurrentScreen();
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 5: JOURNAL EDITOR (DISTRACTION-FREE WRITING)
+    // -------------------------------------------------------------------------
+    function openJournalEditor(journalId = null, presetBookId = null) {
+      state.editingJournalId = journalId;
+      state.editorDirty = false;
+
+      if (journalId) {
+        const existing = state.journals.find(j => j.id === journalId);
+        state.editorDraft = { ...existing };
+      } else {
+        const defaultBook = presetBookId || state.selectedBookId || state.books[0].id;
+        state.editorDraft = {
+          bookId: defaultBook,
+          title: '',
+          type: 'Refleksi',
+          chapter: '',
+          page: '',
+          content: '',
+          quoteText: ''
+        };
+      }
+      navigateScreen('journal-editor');
+    }
+
+    function renderJournalEditorScreen() {
+      const d = state.editorDraft;
+      const journalTypes = ['Catatan Bebas', 'Refleksi', 'Catatan Bab', 'Kutipan'];
+
+      return `
+        <div class="min-h-full flex flex-col animate-screen" style="background-color: var(--bg-surface);">
+          <!-- Distraction-Free Top Bar -->
+          <header class="sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b"
+                  style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+            <button onclick="handleCancelEditor()" class="text-xs font-medium px-2.5 py-1.5 rounded-lg transition" style="color: var(--text-secondary);">
+              Batal
+            </button>
+
+            <!-- Visible Autosave Indicator -->
+            <div id="autosave-indicator" class="flex items-center gap-1.5 text-[11px]" style="color: var(--text-secondary);">
+              <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--color-success);"></span>
+              <span>Tersimpan otomatis</span>
+            </div>
+
+            <button onclick="saveJournalEntry(false)"
+                    class="px-4 py-1.5 rounded-full text-xs font-semibold transition active:scale-95"
+                    style="background-color: var(--color-primary); color: var(--bg-app);">
+              Simpan
+            </button>
+          </header>
+
+          <!-- Writing Canvas -->
+          <div class="flex-1 px-5 py-5 space-y-4">
+            <!-- Book Selector -->
+            <div>
+              <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Buku Terkait</label>
+              <div class="relative">
+                <select onchange="updateEditorField('bookId', this.value)"
+                        class="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl text-xs font-medium border outline-none"
+                        style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);">
+                  ${state.books.map(b => `
+                    <option value="${b.id}" ${d.bookId === b.id ? 'selected' : ''}>${escapeHtml(b.title)} — ${escapeHtml(b.author)}</option>
+                  `).join('')}
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-secondary);"></i>
+              </div>
+            </div>
+
+            <!-- Journal Type Pills -->
+            <div>
+              <label class="block text-[11px] font-medium mb-1.5" style="color: var(--text-secondary);">Jenis Catatan</label>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                ${journalTypes.map(t => {
+                  const active = d.type === t;
+                  return `
+                    <button type="button" onclick="updateEditorField('type', '${t}', true)"
+                            class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition"
+                            style="${active
+                              ? 'background-color: var(--color-primary); color: var(--bg-app); border-color: var(--color-primary);'
+                              : 'background-color: var(--bg-app); color: var(--text-secondary); border-color: var(--color-outline);'}">
+                      ${t}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Chapter & Page References -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="col-span-2">
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Referensi Bab</label>
+                <input type="text"
+                       value="${escapeHtml(d.chapter)}"
+                       oninput="updateEditorField('chapter', this.value)"
+                       placeholder="Misal: Bab 4"
+                       class="w-full px-3 py-2 rounded-xl text-xs border outline-none"
+                       style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Halaman</label>
+                <input type="text"
+                       value="${escapeHtml(d.page)}"
+                       oninput="updateEditorField('page', this.value)"
+                       placeholder="142"
+                       class="w-full px-3 py-2 rounded-xl text-xs border outline-none"
+                       style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);" />
+              </div>
+            </div>
+
+            <!-- Editorial Title Input -->
+            <div class="pt-1">
+              <input type="text"
+                     value="${escapeHtml(d.title)}"
+                     oninput="updateEditorField('title', this.value)"
+                     placeholder="Judul catatan atau gagasan utama..."
+                     class="w-full font-serif text-lg font-semibold bg-transparent border-b pb-2 outline-none"
+                     style="border-color: var(--color-outline); color: var(--text-primary);" />
+            </div>
+
+            <!-- Conditional Quote Input when type is 'Kutipan' -->
+            ${d.type === 'Kutipan' ? `
+              <div class="p-3.5 rounded-2xl border" style="background-color: var(--bg-app); border-color: var(--color-outline);">
+                <label class="block text-[11px] font-semibold mb-1.5" style="color: var(--color-primary);">Teks Kutipan / Parafrase</label>
+                <textarea rows="3"
+                          oninput="updateEditorField('quoteText', this.value)"
+                          placeholder="Tuliskan kutipan atau intisari kalimat dari buku..."
+                          class="w-full font-serif italic text-xs leading-relaxed bg-transparent outline-none resize-none"
+                          style="color: var(--text-primary);">${escapeHtml(d.quoteText || '')}</textarea>
+              </div>
+            ` : ''}
+
+            <!-- Main Writing Area -->
+            <div class="flex-1">
+              <label class="block text-[11px] font-medium mb-1.5" style="color: var(--text-secondary);">
+                ${d.type === 'Kutipan' ? 'Makna & Refleksi Pribadi' : 'Isi Jurnal & Refleksi'}
+              </label>
+              <textarea rows="10"
+                        oninput="updateEditorField('content', this.value)"
+                        placeholder="Apa yang paling membekas dari bacaanmu hari ini? Tuliskan dengan tenang..."
+                        class="w-full text-sm leading-[1.75] bg-transparent outline-none resize-none"
+                        style="color: var(--text-primary);">${escapeHtml(d.content)}</textarea>
+            </div>
+          </div>
+
+          <!-- Editor Footer Actions -->
+          <footer class="px-5 py-3.5 border-t flex items-center justify-between gap-3"
+                  style="background-color: var(--bg-app); border-color: var(--color-outline);">
+            <button type="button" onclick="saveJournalEntry(true)"
+                    class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold border transition active:scale-[0.98]"
+                    style="background-color: var(--bg-surface); border-color: var(--color-outline); color: var(--text-primary);">
+              Simpan Draf
+            </button>
+            <button type="button" onclick="saveJournalEntry(false)"
+                    class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold transition active:scale-[0.98]"
+                    style="background-color: var(--color-primary); color: var(--bg-app);">
+              Simpan Jurnal
+            </button>
+          </footer>
+        </div>
+      `;
+    }
+
+    let autosaveTimer = null;
+    function updateEditorField(field, value, rerender = false) {
+      state.editorDraft[field] = value;
+      state.editorDirty = true;
+
+      const indicator = document.getElementById('autosave-indicator');
+      if (indicator) {
+        indicator.innerHTML = `<span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background-color: var(--color-secondary);"></span><span>Menyimpan draf...</span>`;
+        clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(() => {
+          const el = document.getElementById('autosave-indicator');
+          if (el) {
+            el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--color-success);"></span><span>Tersimpan otomatis • Baru saja</span>`;
+          }
+        }, 650);
+      }
+
+      if (rerender) {
+        renderCurrentScreen();
+      }
+    }
+
+    function saveJournalEntry(asDraft = false) {
+      const d = state.editorDraft;
+      if (!d.title.trim() && !d.content.trim()) {
+        showToast('Isi judul atau catatan terlebih dahulu', 'error');
+        return;
+      }
+
+      const finalTitle = d.title.trim() || 'Catatan Tanpa Judul';
+      const todayLabel = '14 Des 2026';
+
+      if (state.editingJournalId) {
+        const idx = state.journals.findIndex(j => j.id === state.editingJournalId);
+        if (idx !== -1) {
+          state.journals[idx] = {
+            ...state.journals[idx],
+            ...d,
+            title: finalTitle,
+            isDraft: asDraft
+          };
+        }
+        showToast(asDraft ? 'Draf jurnal diperbarui' : 'Perubahan jurnal disimpan', 'success');
+      } else {
+        const newEntry = {
+          id: 'jrn-' + Date.now(),
+          bookId: d.bookId,
+          title: finalTitle,
+          type: d.type,
+          chapter: d.chapter,
+          page: d.page,
+          content: d.content,
+          quoteText: d.quoteText || '',
+          createdAt: todayLabel,
+          isDraft: asDraft
+        };
+        state.journals.unshift(newEntry);
+
+        // If type is Kutipan and quoteText is provided, also sync to Quote Collection
+        if (d.type === 'Kutipan' && d.quoteText && d.quoteText.trim()) {
+          state.quotes.unshift({
+            id: 'qt-' + Date.now(),
+            bookId: d.bookId,
+            page: d.page || '-',
+            quote: d.quoteText.trim(),
+            reflection: d.content.trim() || 'Disimpan dari jurnal membaca.',
+            createdAt: todayLabel
+          });
+        }
+        showToast(asDraft ? 'Disimpan sebagai draf' : 'Jurnal berhasil disimpan', 'success');
+      }
+
+      state.editorDirty = false;
+      navigateTab('jurnal');
+    }
+
+    function handleCancelEditor() {
+      if (!state.editorDirty) {
+        goBack();
+        return;
+      }
+      openConfirmDialog({
+        title: 'Batalkan Perubahan?',
+        message: 'Catatan yang belum disimpan akan hilang jika kamu keluar sekarang.',
+        confirmText: 'Buang Perubahan',
+        isDanger: true,
+        onConfirm: () => {
+          state.editorDirty = false;
+          goBack();
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 6: QUOTE COLLECTION (KOLEKSI KUTIPAN)
+    // -------------------------------------------------------------------------
+    function renderQuotesScreen() {
+      const filteredQuotes = state.quotes.filter(q => {
+        const matchesBook = state.quoteBookFilter === 'Semua' || q.bookId === state.quoteBookFilter;
+        const term = state.quoteSearch.trim().toLowerCase();
+        const book = getBookById(q.bookId);
+        const matchesSearch = !term ||
+          q.quote.toLowerCase().includes(term) ||
+          q.reflection.toLowerCase().includes(term) ||
+          book.title.toLowerCase().includes(term);
+        return matchesBook && matchesSearch;
+      });
+
+      return `
+        <div class="pb-24 animate-screen">
+          <!-- Contextual Top Bar -->
+          <div class="sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b"
+               style="background-color: var(--bg-app); border-color: var(--color-outline);">
+            <button onclick="goBack()" class="p-2 rounded-full transition" style="background-color: var(--bg-surface-var);">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <span class="text-xs font-semibold">Koleksi Kutipan</span>
+            <button onclick="openQuoteModal()" class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1"
+                    style="background-color: var(--color-primary); color: var(--bg-app);">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Kutipan</span>
+            </button>
+          </div>
+
+          <div class="px-5 pt-4 space-y-4">
+            <!-- Search & Book Filter -->
+            <div class="space-y-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--text-secondary);"></i>
+                <input type="text"
+                       value="${escapeHtml(state.quoteSearch)}"
+                       oninput="state.quoteSearch = this.value; renderCurrentScreen();"
+                       placeholder="Cari kutipan atau refleksi..."
+                       class="w-full pl-10 pr-4 py-2.5 rounded-2xl text-xs border outline-none"
+                       style="background-color: var(--bg-surface); border-color: var(--color-outline); color: var(--text-primary);" />
+              </div>
+
+              <select onchange="state.quoteBookFilter = this.value; renderCurrentScreen();"
+                      class="w-full px-3.5 py-2 rounded-xl text-xs font-medium border outline-none"
+                      style="background-color: var(--bg-surface); border-color: var(--color-outline); color: var(--text-primary);">
+                <option value="Semua" ${state.quoteBookFilter === 'Semua' ? 'selected' : ''}>Semua Buku</option>
+                ${state.books.map(b => `
+                  <option value="${b.id}" ${state.quoteBookFilter === b.id ? 'selected' : ''}>${escapeHtml(b.title)}</option>
+                `).join('')}
+              </select>
+            </div>
+
+            <!-- Editorial Quote Cards -->
+            ${filteredQuotes.length === 0 ? `
+              <div class="py-12 px-6 text-center rounded-3xl border" style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+                <i data-lucide="quote" class="w-8 h-8 mx-auto mb-2.5" style="color: var(--color-secondary);"></i>
+                <h3 class="font-serif text-base font-semibold mb-1">Belum Ada Kutipan</h3>
+                <p class="text-xs mb-4" style="color: var(--text-secondary);">Simpan kalimat berkesan beserta makna pribadimu.</p>
+                <button onclick="openQuoteModal()" class="px-4 py-2 rounded-full text-xs font-semibold"
+                        style="background-color: var(--color-primary); color: var(--bg-app);">
+                  Tambah Kutipan
+                </button>
+              </div>
+            ` : `
+              <div class="space-y-3.5">
+                ${filteredQuotes.map(q => {
+                  const book = getBookById(q.bookId);
+                  return `
+                    <article class="rounded-2xl p-4 border space-y-3"
+                             style="background-color: var(--bg-surface); border-color: var(--color-outline); box-shadow: var(--shadow-card);">
+                      <div class="flex items-start justify-between gap-2">
+                        <i data-lucide="quote" class="w-5 h-5 shrink-0 opacity-50" style="color: var(--color-primary);"></i>
+                        <div class="flex items-center gap-1">
+                          <button onclick="openQuoteModal('${q.id}')" class="p-1.5 rounded-lg" title="Sunting Kutipan">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5" style="color: var(--text-secondary);"></i>
+                          </button>
+                          <button onclick="confirmDeleteQuote('${q.id}')" class="p-1.5 rounded-lg" title="Hapus Kutipan">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5" style="color: var(--color-error);"></i>
+                          </button>
+                        </div>
+                      </div>
+
+                      <blockquote class="font-serif italic text-[15px] leading-[1.7] tracking-normal">
+                        “${escapeHtml(q.quote)}”
+                      </blockquote>
+
+                      <div class="p-3 rounded-xl text-xs leading-relaxed" style="background-color: var(--bg-app); color: var(--text-secondary);">
+                        <span class="font-semibold block text-[10px] uppercase tracking-wider mb-0.5" style="color: var(--color-primary);">Refleksi Pribadi</span>
+                        ${escapeHtml(q.reflection)}
+                      </div>
+
+                      <div class="flex items-center justify-between pt-2 border-t text-[11px]" style="border-color: var(--color-outline); color: var(--text-secondary);">
+                        <span class="font-medium truncate">${escapeHtml(book.title)} — ${escapeHtml(book.author)}</span>
+                        <span class="shrink-0">Hal. ${escapeHtml(q.page)}</span>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 7: ADD BOOK (TAMBAH BUKU)
+    // -------------------------------------------------------------------------
+    let addBookForm = {
+      searchQuery: '',
+      title: '',
+      author: '',
+      totalPages: '280',
+      isbn: '',
+      category: 'Sastra & Fiksi',
+      status: 'Ingin Dibaca',
+      coverTheme: 'terracotta'
+    };
+
+    function renderAddBookScreen() {
+      const suggestions = PRESET_BOOK_CATALOG.filter(item =>
+        !addBookForm.searchQuery.trim() ||
+        item.title.toLowerCase().includes(addBookForm.searchQuery.toLowerCase()) ||
+        item.author.toLowerCase().includes(addBookForm.searchQuery.toLowerCase())
+      );
+
+      return `
+        <div class="pb-24 animate-screen">
+          <!-- Top Bar -->
+          <div class="sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b"
+               style="background-color: var(--bg-app); border-color: var(--color-outline);">
+            <button onclick="goBack()" class="p-2 rounded-full transition" style="background-color: var(--bg-surface-var);">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <span class="text-xs font-semibold">Tambah Buku ke Koleksi</span>
+            <div class="w-8"></div>
+          </div>
+
+          <div class="px-5 pt-4 space-y-5">
+            <!-- Quick Catalog Search -->
+            <section class="p-4 rounded-2xl border space-y-3" style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+              <label class="block text-xs font-semibold">Cari Katalog Cepat</label>
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-secondary);"></i>
+                <input type="text"
+                       value="${escapeHtml(addBookForm.searchQuery)}"
+                       oninput="addBookForm.searchQuery = this.value; renderCurrentScreen();"
+                       placeholder="Ketik judul buku populer (misal: Bumi Manusia)..."
+                       class="w-full pl-9 pr-3 py-2 rounded-xl text-xs border outline-none"
+                       style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);" />
+              </div>
+
+              <div class="flex gap-2 overflow-x-auto no-scrollbar pt-1">
+                ${suggestions.map((s, idx) => `
+                  <button type="button" onclick="fillPresetBook(${idx})"
+                          class="shrink-0 px-3 py-2 rounded-xl border text-left transition active:scale-95"
+                          style="background-color: var(--bg-app); border-color: var(--color-outline);">
+                    <div class="text-xs font-serif font-semibold">${escapeHtml(s.title)}</div>
+                    <div class="text-[10px]" style="color: var(--text-secondary);">${escapeHtml(s.author)}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- Manual Entry Form -->
+            <form onsubmit="submitNewBook(event)" class="p-4 rounded-2xl border space-y-4"
+                  style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+              <div class="flex items-center justify-between">
+                <h2 class="font-serif text-base font-semibold">Detail Buku</h2>
+                <span class="text-[11px]" style="color: var(--text-secondary);">Isian Manual</span>
+              </div>
+
+              <!-- Live Cover Preview -->
+              <div class="flex items-center gap-4 p-3 rounded-2xl" style="background-color: var(--bg-app);">
+                ${renderBookCover({
+                  title: addBookForm.title || 'Judul Buku',
+                  author: addBookForm.author || 'Nama Penulis',
+                  coverTheme: addBookForm.coverTheme
+                }, 'sm')}
+                <div class="flex-1">
+                  <span class="block text-[11px] font-medium mb-2" style="color: var(--text-secondary);">Pilih Warna Sampul</span>
+                  <div class="flex items-center gap-2">
+                    ${Object.keys(COVER_THEMES).map(key => `
+                      <button type="button" onclick="addBookForm.coverTheme = '${key}'; renderCurrentScreen();"
+                              class="w-6 h-6 rounded-full transition transform ${addBookForm.coverTheme === key ? 'scale-110 ring-2 ring-offset-2' : 'opacity-75'}"
+                              style="background-color: ${COVER_THEMES[key].bg}; --tw-ring-color: var(--color-primary);">
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Judul Buku *</label>
+                <input type="text" required
+                       value="${escapeHtml(addBookForm.title)}"
+                       oninput="addBookForm.title = this.value"
+                       placeholder="Contoh: Gadis Kretek"
+                       class="w-full px-3.5 py-2.5 rounded-xl text-xs border outline-none"
+                       style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Penulis *</label>
+                <input type="text" required
+                       value="${escapeHtml(addBookForm.author)}"
+                       oninput="addBookForm.author = this.value"
+                       placeholder="Contoh: Ratih Kumala"
+                       class="w-full px-3.5 py-2.5 rounded-xl text-xs border outline-none"
+                       style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Jumlah Halaman</label>
+                  <input type="number" min="1" max="5000"
+                         value="${escapeHtml(addBookForm.totalPages)}"
+                         oninput="addBookForm.totalPages = this.value"
+                         class="w-full px-3.5 py-2.5 rounded-xl text-xs border outline-none"
+                         style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">ISBN (Opsional)</label>
+                  <input type="text"
+                         value="${escapeHtml(addBookForm.isbn)}"
+                         oninput="addBookForm.isbn = this.value"
+                         placeholder="978-602-..."
+                         class="w-full px-3.5 py-2.5 rounded-xl text-xs border outline-none"
+                         style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium mb-1.5" style="color: var(--text-secondary);">Status Membaca</label>
+                <div class="grid grid-cols-2 gap-2">
+                  ${['Ingin Dibaca', 'Sedang Dibaca', 'Selesai', 'Ditunda'].map(st => {
+                    const active = addBookForm.status === st;
+                    return `
+                      <button type="button" onclick="addBookForm.status = '${st}'; renderCurrentScreen();"
+                              class="py-2 px-3 rounded-xl text-xs font-medium border transition"
+                              style="${active
+                                ? 'background-color: var(--color-primary); color: var(--bg-app); border-color: var(--color-primary);'
+                                : 'background-color: var(--bg-app); color: var(--text-primary); border-color: var(--color-outline);'}">
+                        ${st}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="pt-2 flex gap-2.5">
+                <button type="button" onclick="goBack()"
+                        class="flex-1 py-2.5 rounded-xl text-xs font-semibold border"
+                        style="background-color: var(--bg-app); border-color: var(--color-outline);">
+                  Batal
+                </button>
+                <button type="submit"
+                        class="flex-1 py-2.5 rounded-xl text-xs font-semibold"
+                        style="background-color: var(--color-primary); color: var(--bg-app);">
+                  Simpan Buku
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function fillPresetBook(idx) {
+      const filtered = PRESET_BOOK_CATALOG.filter(item =>
+        !addBookForm.searchQuery.trim() ||
+        item.title.toLowerCase().includes(addBookForm.searchQuery.toLowerCase()) ||
+        item.author.toLowerCase().includes(addBookForm.searchQuery.toLowerCase())
+      );
+      const picked = filtered[idx];
+      if (!picked) return;
+      addBookForm = {
+        ...addBookForm,
+        title: picked.title,
+        author: picked.author,
+        totalPages: String(picked.totalPages),
+        isbn: picked.isbn,
+        category: picked.category,
+        coverTheme: picked.coverTheme
+      };
+      renderCurrentScreen();
+      showToast(`Data "${picked.title}" diisikan`);
+    }
+
+    function submitNewBook(e) {
+      e.preventDefault();
+      if (!addBookForm.title.trim() || !addBookForm.author.trim()) {
+        showToast('Judul dan penulis wajib diisi', 'error');
+        return;
+      }
+      const total = Math.max(1, parseInt(addBookForm.totalPages, 10) || 200);
+      const newBook = {
+        id: 'book-' + Date.now(),
+        title: addBookForm.title.trim(),
+        author: addBookForm.author.trim(),
+        status: addBookForm.status,
+        currentPage: addBookForm.status === 'Selesai' ? total : 0,
+        totalPages: total,
+        year: '2026',
+        publisher: 'Penerbit Pilihan',
+        category: addBookForm.category || 'Umum',
+        isbn: addBookForm.isbn.trim() || '978-602-000-000-0',
+        coverTheme: addBookForm.coverTheme,
+        addedAt: '2026-12-14'
+      };
+
+      state.books.unshift(newBook);
+      addBookForm = {
+        searchQuery: '',
+        title: '',
+        author: '',
+        totalPages: '280',
+        isbn: '',
+        category: 'Sastra & Fiksi',
+        status: 'Ingin Dibaca',
+        coverTheme: 'terracotta'
+      };
+      showToast(`"${newBook.title}" ditambahkan ke Koleksi`, 'success');
+      navigateScreen('book-detail', { bookId: newBook.id });
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 8: PROFILE & SETTINGS (PROFIL & PENGATURAN)
+    // -------------------------------------------------------------------------
+    function renderProfileScreen() {
+      const completedBooks = state.books.filter(b => b.status === 'Selesai').length;
+      const readingBooks = state.books.filter(b => b.status === 'Sedang Dibaca').length;
+      const totalJournals = state.journals.length;
+      const totalQuotes = state.quotes.length;
+
+      return `
+        <div class="pb-24 animate-screen">
+          <!-- Top Bar -->
+          <div class="sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b"
+               style="background-color: var(--bg-app); border-color: var(--color-outline);">
+            <button onclick="goBack()" class="p-2 rounded-full transition" style="background-color: var(--bg-surface-var);">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <span class="text-xs font-semibold">Profil & Pengaturan</span>
+            <div class="w-8"></div>
+          </div>
+
+          <div class="px-5 pt-5 space-y-5">
+            <!-- User Profile Card -->
+            <section class="p-5 rounded-3xl border text-center"
+                     style="background-color: var(--bg-surface); border-color: var(--color-outline); box-shadow: var(--shadow-card);">
+              <div class="w-16 h-16 rounded-full mx-auto flex items-center justify-center font-serif text-xl font-semibold border-2"
+                   style="background-color: var(--bg-surface-var); border-color: var(--color-primary); color: var(--color-primary);">
+                RP
+              </div>
+              <h1 class="font-serif text-lg font-semibold mt-3">${escapeHtml(state.user.name)}</h1>
+              <p class="text-xs leading-relaxed mt-1 max-w-[260px] mx-auto" style="color: var(--text-secondary);">
+                ${escapeHtml(state.user.bio)}
+              </p>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium mt-3"
+                   style="background-color: var(--bg-surface-var); color: var(--color-primary);">
+                <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+                <span>${state.user.streakDays} hari konsisten membaca</span>
+              </div>
+            </section>
+
+            <!-- Detailed Reading Statistics -->
+            <section class="p-4 rounded-2xl border space-y-3" style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+              <h2 class="font-serif text-sm font-semibold">Statistik Perjalanan Membaca</h2>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl" style="background-color: var(--bg-app);">
+                  <div class="text-lg font-bold" style="color: var(--color-success);">${completedBooks}</div>
+                  <div style="color: var(--text-secondary);">Buku Selesai</div>
+                </div>
+                <div class="p-3 rounded-xl" style="background-color: var(--bg-app);">
+                  <div class="text-lg font-bold" style="color: var(--color-primary);">${readingBooks}</div>
+                  <div style="color: var(--text-secondary);">Sedang Dibaca</div>
+                </div>
+                <div class="p-3 rounded-xl" style="background-color: var(--bg-app);">
+                  <div class="text-lg font-bold">${totalJournals}</div>
+                  <div style="color: var(--text-secondary);">Entri Jurnal</div>
+                </div>
+                <div onclick="navigateScreen('quotes')" class="cursor-pointer p-3 rounded-xl" style="background-color: var(--bg-app);">
+                  <div class="text-lg font-bold">${totalQuotes}</div>
+                  <div class="flex items-center justify-between" style="color: var(--text-secondary);">
+                    <span>Kutipan</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Appearance & Language Settings -->
+            <section class="rounded-2xl border divide-y overflow-hidden"
+                     style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+              <!-- Light / Dark Theme Switch -->
+              <div class="p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background-color: var(--bg-surface-var);">
+                    <i data-lucide="${state.theme === 'dark' ? 'moon' : 'sun'}" class="w-4 h-4" style="color: var(--color-primary);"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-semibold">Tampilan Tema</div>
+                    <div class="text-[11px]" style="color: var(--text-secondary);">${state.theme === 'dark' ? 'Mode Gelap Nyaman Mata' : 'Mode Terang Kertas Hangat'}</div>
+                  </div>
+                </div>
+                <button onclick="toggleTheme()"
+                        class="w-12 h-6 rounded-full p-0.5 transition-colors flex items-center"
+                        style="background-color: ${state.theme === 'dark' ? 'var(--color-primary)' : 'var(--color-outline)'};">
+                  <span class="w-5 h-5 rounded-full bg-white shadow transform transition-transform ${state.theme === 'dark' ? 'translate-x-6' : 'translate-x-0'}"></span>
+                </button>
+              </div>
+
+              <!-- Language Preference -->
+              <div class="p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background-color: var(--bg-surface-var);">
+                    <i data-lucide="globe" class="w-4 h-4" style="color: var(--color-primary);"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-semibold">Bahasa Aplikasi</div>
+                    <div class="text-[11px]" style="color: var(--text-secondary);">${state.language}</div>
+                  </div>
+                </div>
+                <select onchange="state.language = this.value; showToast('Preferensi bahasa diperbarui');"
+                        class="text-xs font-medium px-2.5 py-1.5 rounded-lg border outline-none"
+                        style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);">
+                  <option value="Bahasa Indonesia" ${state.language === 'Bahasa Indonesia' ? 'selected' : ''}>Indonesia</option>
+                  <option value="English (Beta)" ${state.language === 'English (Beta)' ? 'selected' : ''}>English</option>
+                </select>
+              </div>
+
+              <!-- Quote Collection Shortcut -->
+              <button onclick="navigateScreen('quotes')" class="w-full p-4 flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background-color: var(--bg-surface-var);">
+                    <i data-lucide="quote" class="w-4 h-4" style="color: var(--color-primary);"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-semibold">Koleksi Kutipan Pribadi</div>
+                    <div class="text-[11px]" style="color: var(--text-secondary);">Kelola ${state.quotes.length} kutipan pilihan</div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4" style="color: var(--text-secondary);"></i>
+              </button>
+            </section>
+
+            <!-- Data & Privacy Section -->
+            <section class="rounded-2xl border divide-y overflow-hidden"
+                     style="background-color: var(--bg-surface); border-color: var(--color-outline);">
+              <!-- Privacy Toggle -->
+              <div class="p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background-color: var(--bg-surface-var);">
+                    <i data-lucide="shield-check" class="w-4 h-4" style="color: var(--color-primary);"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-semibold">Privasi Jurnal Lokal</div>
+                    <div class="text-[11px]" style="color: var(--text-secondary);">Kunci catatan pribadi dengan PIN perangkat</div>
+                  </div>
+                </div>
+                <button onclick="state.pinLock = !state.pinLock; renderCurrentScreen(); showToast(state.pinLock ? 'Kunci PIN diaktifkan' : 'Kunci PIN dinonaktifkan');"
+                        class="w-12 h-6 rounded-full p-0.5 transition-colors flex items-center"
+                        style="background-color: ${state.pinLock ? 'var(--color-primary)' : 'var(--color-outline)'};">
+                  <span class="w-5 h-5 rounded-full bg-white shadow transform transition-transform ${state.pinLock ? 'translate-x-6' : 'translate-x-0'}"></span>
+                </button>
+              </div>
+
+              <!-- Export Data Action -->
+              <button onclick="exportLembaraData()" class="w-full p-4 flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background-color: var(--bg-surface-var);">
+                    <i data-lucide="download" class="w-4 h-4" style="color: var(--color-primary);"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-semibold">Ekspor Data Jurnal & Koleksi</div>
+                    <div class="text-[11px]" style="color: var(--text-secondary);">Unduh cadangan arsip pribadi (.JSON)</div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4" style="color: var(--text-secondary);"></i>
+              </button>
+            </section>
+
+            <div class="text-center pt-2 pb-4">
+              <p class="font-serif italic text-xs" style="color: var(--text-secondary);">“Setiap Buku, Punya Cerita.”</p>
+              <p class="text-[10px] mt-1" style="color: var(--text-secondary);">Lembara v1.0 • Jurnal Membaca Pribadi</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportLembaraData() {
+      const payload = {
+        aplikasi: 'Lembara',
+        tagline: 'Setiap Buku, Punya Cerita.',
+        dieksportPada: new Date().toISOString(),
+        koleksiBuku: state.books,
+        jurnalMembaca: state.journals,
+        koleksiKutipan: state.quotes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lembara-arsip-membaca.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Arsip jurnal & buku berhasil diunduh', 'success');
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE MODALS & DIALOGS (Progress, Quote Editor, Confirmations)
+    // =========================================================================
+    function openModal(html) {
+      const overlay = document.getElementById('modal-overlay');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = html;
+      overlay.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    // 6A. Reading Progress Updater Modal
+    function openProgressModal(bookId) {
+      const book = getBookById(bookId);
+      const pct = getProgressPercent(book);
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--color-primary);">Perbarui Progres</span>
+              <h3 class="font-serif text-base font-semibold mt-0.5">${escapeHtml(book.title)}</h3>
+            </div>
+            <button onclick="closeModal()" class="p-1.5 rounded-full" style="background-color: var(--bg-surface-var);">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border text-center" style="background-color: var(--bg-app); border-color: var(--color-outline);">
+            <div class="flex items-baseline justify-center gap-1.5">
+              <input id="progress-page-input" type="number" min="0" max="${book.totalPages}" value="${book.currentPage}"
+                     oninput="syncProgressUI(this.value, ${book.totalPages})"
+                     class="w-20 text-center font-serif text-2xl font-bold rounded-xl py-1 border outline-none"
+                     style="background-color: var(--bg-surface); border-color: var(--color-outline); color: var(--text-primary);" />
+              <span class="text-xs" style="color: var(--text-secondary);">/ ${book.totalPages} halaman</span>
+            </div>
+            <div id="progress-pct-label" class="text-xs font-semibold mt-2" style="color: var(--color-primary);">${pct}% Selesai</div>
+
+            <div class="mt-4">
+              <input id="progress-slider" type="range" min="0" max="${book.totalPages}" value="${book.currentPage}"
+                     oninput="syncProgressUI(this.value, ${book.totalPages})"
+                     class="lembara-slider" />
+            </div>
+          </div>
+
+          <div class="flex gap-2.5 pt-1">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold border"
+                    style="background-color: var(--bg-app); border-color: var(--color-outline);">
+              Batal
+            </button>
+            <button onclick="saveBookProgress('${book.id}')" class="flex-1 py-2.5 rounded-xl text-xs font-semibold"
+                    style="background-color: var(--color-primary); color: var(--bg-app);">
+              Simpan Progres
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function syncProgressUI(val, total) {
+      const clamped = Math.max(0, Math.min(total, parseInt(val, 10) || 0));
+      const input = document.getElementById('progress-page-input');
+      const slider = document.getElementById('progress-slider');
+      const label = document.getElementById('progress-pct-label');
+      if (input) input.value = clamped;
+      if (slider) slider.value = clamped;
+      const pct = total > 0 ? Math.round((clamped / total) * 100) : 0;
+      if (label) label.textContent = `${pct}% Selesai`;
+    }
+
+    function saveBookProgress(bookId) {
+      const book = getBookById(bookId);
+      const input = document.getElementById('progress-page-input');
+      const newPage = Math.max(0, Math.min(book.totalPages, parseInt(input.value, 10) || 0));
+      book.currentPage = newPage;
+
+      if (newPage >= book.totalPages) {
+        book.status = 'Selesai';
+        showToast(`Selamat! "${book.title}" telah selesai dibaca`, 'success');
+      } else if (newPage > 0 && book.status === 'Ingin Dibaca') {
+        book.status = 'Sedang Dibaca';
+        showToast(`Progres diperbarui ke halaman ${newPage}`, 'success');
+      } else {
+        showToast(`Progres diperbarui ke halaman ${newPage}`, 'success');
+      }
+
+      closeModal();
+      renderCurrentScreen();
+    }
+
+    // 6B. Add / Edit Quote Modal
+    function openQuoteModal(quoteId = null) {
+      const existing = quoteId ? state.quotes.find(q => q.id === quoteId) : null;
+      const defaultBookId = existing ? existing.bookId : state.books[0].id;
+
+      openModal(`
+        <form onsubmit="saveQuoteForm(event, '${quoteId || ''}')" class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-base font-semibold">${existing ? 'Sunting Kutipan' : 'Simpan Kutipan Baru'}</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-full" style="background-color: var(--bg-surface-var);">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Buku Sumber</label>
+            <select id="qt-book" class="w-full px-3 py-2 rounded-xl text-xs border outline-none"
+                    style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);">
+              ${state.books.map(b => `
+                <option value="${b.id}" ${b.id === defaultBookId ? 'selected' : ''}>${escapeHtml(b.title)}</option>
+              `).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Halaman</label>
+            <input id="qt-page" type="text" value="${escapeHtml(existing ? existing.page : '')}" placeholder="Misal: 84"
+                   class="w-full px-3 py-2 rounded-xl text-xs border outline-none"
+                   style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Kutipan / Intisari Kalimat *</label>
+            <textarea id="qt-text" rows="3" required placeholder="Tuliskan kalimat atau parafrase yang berkesan..."
+                      class="w-full p-3 rounded-xl font-serif italic text-xs leading-relaxed border outline-none resize-none"
+                      style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);">${escapeHtml(existing ? existing.quote : '')}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Makna & Refleksi Pribadi</label>
+            <textarea id="qt-reflection" rows="2" placeholder="Mengapa kutipan ini bermakna bagimu?"
+                      class="w-full p-3 rounded-xl text-xs leading-relaxed border outline-none resize-none"
+                      style="background-color: var(--bg-app); border-color: var(--color-outline); color: var(--text-primary);">${escapeHtml(existing ? existing.reflection : '')}</textarea>
+          </div>
+
+          <div class="flex gap-2.5 pt-1">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold border"
+                    style="background-color: var(--bg-app); border-color: var(--color-outline);">
+              Batal
+            </button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl text-xs font-semibold"
+                    style="background-color: var(--color-primary); color: var(--bg-app);">
+              Simpan Kutipan
+            </button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveQuoteForm(e, quoteId) {
+      e.preventDefault();
+      const bookId = document.getElementById('qt-book').value;
+      const page = document.getElementById('qt-page').value.trim() || '-';
+      const quote = document.getElementById('qt-text').value.trim();
+      const reflection = document.getElementById('qt-reflection').value.trim() || 'Catatan refleksi pribadi.';
+
+      if (!quote) return;
+
+      if (quoteId) {
+        const idx = state.quotes.findIndex(q => q.id === quoteId);
+        if (idx !== -1) {
+          state.quotes[idx] = { ...state.quotes[idx], bookId, page, quote, reflection };
+        }
+        showToast('Kutipan berhasil diperbarui', 'success');
+      } else {
+        state.quotes.unshift({
+          id: 'qt-' + Date.now(),
+          bookId,
+          page,
+          quote,
+          reflection,
+          createdAt: '14 Des 2026'
+        });
+        showToast('Kutipan disimpan ke koleksi', 'success');
+      }
+
+      closeModal();
+      renderCurrentScreen();
+    }
+
+    // 6C. Reusable Confirmation Dialogs (No browser alert/confirm)
+    function openConfirmDialog({ title, message, confirmText = 'Hapus', isDanger = true, onConfirm }) {
+      window._pendingConfirmAction = () => {
+        closeModal();
+        onConfirm();
+      };
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl shrink-0 flex items-center justify-center"
+                 style="background-color: ${isDanger ? 'rgba(180, 83, 75, 0.14)' : 'var(--bg-surface-var)'}; color: ${isDanger ? 'var(--color-error)' : 'var(--color-primary)'};">
+              <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-serif text-base font-semibold">${escapeHtml(title)}</h3>
+              <p class="text-xs leading-relaxed mt-1" style="color: var(--text-secondary);">${escapeHtml(message)}</p>
+            </div>
+          </div>
+
+          <div class="flex gap-2.5 pt-1">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold border"
+                    style="background-color: var(--bg-app); border-color: var(--color-outline);">
+              Batal
+            </button>
+            <button onclick="window._pendingConfirmAction()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-white"
+                    style="background-color: ${isDanger ? 'var(--color-error)' : 'var(--color-primary)'};">
+              ${escapeHtml(confirmText)}
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmDeleteJournal(journalId) {
+      openConfirmDialog({
+        title: 'Hapus Catatan Jurnal?',
+        message: 'Catatan ini akan dihapus secara permanen dari riwayat jurnal membacamu.',
+        confirmText: 'Hapus Jurnal',
+        isDanger: true,
+        onConfirm: () => {
+          state.journals = state.journals.filter(j => j.id !== journalId);
+          renderCurrentScreen();
+          showToast('Jurnal telah dihapus');
+        }
+      });
+    }
+
+    function confirmDeleteQuote(quoteId) {
+      openConfirmDialog({
+        title: 'Hapus Kutipan?',
+        message: 'Kutipan beserta refleksi pribadinya akan dihapus dari koleksi.',
+        confirmText: 'Hapus Kutipan',
+        isDanger: true,
+        onConfirm: () => {
+          state.quotes = state.quotes.filter(q => q.id !== quoteId);
+          renderCurrentScreen();
+          showToast('Kutipan telah dihapus');
+        }
+      });
+    }
+
+    function confirmDeleteBook(bookId) {
+      if (state.books.length <= 1) {
+        showToast('Minimal harus ada satu buku di koleksi', 'error');
+        return;
+      }
+      const book = getBookById(bookId);
+      openConfirmDialog({
+        title: `Hapus "${book.title}"?`,
+        message: 'Buku ini akan dihapus dari rak koleksimu. Catatan jurnal terkait tetap aman tersimpan.',
+        confirmText: 'Hapus Buku',
+        isDanger: true,
+        onConfirm: () => {
+          state.books = state.books.filter(b => b.id !== bookId);
+          navigateTab('koleksi');
+          showToast(`"${book.title}" dihapus dari koleksi`);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCurrentScreen();
+    });
+  </script>
+</body>
+</html>
