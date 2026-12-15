@@ -1,5 +1,6 @@
 package com.example.ui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.auth.AuthManager
@@ -59,7 +60,7 @@ class AuthViewModel(
                         userEmail = result.email,
                         isOfflineGuest = false
                     )
-                    repository.seedWorkspaceIfEmpty(result.userId, name)
+                    repository.prepareWorkspaceForUser(result.userId, name)
                     _uiState.update { it.copy(isLoading = false, successMessage = "Selamat datang kembali!") }
                     onAuthenticated()
                 }
@@ -97,7 +98,7 @@ class AuthViewModel(
                         userEmail = result.email,
                         isOfflineGuest = false
                     )
-                    repository.seedWorkspaceIfEmpty(result.userId, name)
+                    repository.prepareWorkspaceForUser(result.userId, name)
                     _uiState.update { it.copy(isLoading = false, successMessage = "Pendaftaran berhasil!") }
                     onAuthenticated()
                 }
@@ -113,7 +114,7 @@ class AuthViewModel(
 
     fun sendPasswordReset(email: String) {
         if (email.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Masukkan alamat email Anda terlebih dahulu.") }
+            _uiState.update { it.copy(errorMessage = "Masukkan alamat emailmu terlebih dahulu.") }
             return
         }
 
@@ -124,7 +125,7 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            successMessage = "Tautan reset kata sandi telah dikirim ke $email.",
+                            successMessage = "Tautan atur ulang kata sandi telah dikirim ke $email.",
                             isPasswordResetMode = false
                         )
                     }
@@ -139,10 +140,10 @@ class AuthViewModel(
         }
     }
 
-    fun signInWithGoogle(onAuthenticated: () -> Unit) {
+    fun signInWithGoogle(activityContext: Context, onAuthenticated: () -> Unit) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            when (val result = authManager.signInWithGoogle()) {
+            when (val result = authManager.signInWithGoogle(activityContext)) {
                 is AuthResult.Success -> {
                     val name = result.displayName ?: "Pembaca Google"
                     sessionManager.saveSession(
@@ -151,7 +152,7 @@ class AuthViewModel(
                         userEmail = result.email,
                         isOfflineGuest = false
                     )
-                    repository.seedWorkspaceIfEmpty(result.userId, name)
+                    repository.prepareWorkspaceForUser(result.userId, name)
                     _uiState.update { it.copy(isLoading = false, successMessage = "Berhasil masuk dengan Google!") }
                     onAuthenticated()
                 }
@@ -165,20 +166,24 @@ class AuthViewModel(
         }
     }
 
-    fun continueAsOfflineGuest(onAuthenticated: () -> Unit) {
+    fun continueWithoutAuth(userName: String, onAuthenticated: () -> Unit) {
+        val cleanName = userName.trim().ifBlank { "Pembaca Lembara" }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val offlineId = "guest_offline_workspace"
-            val defaultName = "Raka Pratama"
+            val readerId = "reader_${UUID.randomUUID().toString().take(8)}"
             sessionManager.saveSession(
-                userId = offlineId,
-                userName = defaultName,
+                userId = readerId,
+                userName = cleanName,
                 userEmail = null,
                 isOfflineGuest = true
             )
-            repository.seedWorkspaceIfEmpty(offlineId, defaultName)
+            repository.prepareWorkspaceForUser(readerId, cleanName)
             _uiState.update { it.copy(isLoading = false) }
             onAuthenticated()
         }
+    }
+
+    fun continueAsOfflineGuest(onAuthenticated: () -> Unit) {
+        continueWithoutAuth("Pembaca Lembara", onAuthenticated)
     }
 }

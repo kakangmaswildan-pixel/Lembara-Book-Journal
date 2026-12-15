@@ -16,6 +16,18 @@ interface JournalEntryDao {
     @Query("SELECT * FROM journal_entries WHERE userId = :userId AND bookId = :bookId AND isDraft = 0 ORDER BY createdAt DESC")
     fun getJournalsForBook(userId: String, bookId: String): Flow<List<JournalEntry>>
 
+    @Query("SELECT * FROM journal_entries WHERE userId = :userId AND entryType = 'Kutipan' AND isDraft = 0 ORDER BY createdAt DESC")
+    fun getQuotesForUser(userId: String): Flow<List<JournalEntry>>
+
+    @Query("SELECT * FROM journal_entries WHERE userId = :userId AND bookId = :bookId AND entryType = 'Kutipan' AND isDraft = 0 ORDER BY createdAt DESC")
+    fun getQuotesForBook(userId: String, bookId: String): Flow<List<JournalEntry>>
+
+    @Query("SELECT COUNT(*) FROM journal_entries WHERE userId = :userId AND entryType = 'Kutipan' AND isDraft = 0")
+    fun getQuoteCount(userId: String): Flow<Int>
+
+    @Query("SELECT * FROM journal_entries WHERE userId = :userId ORDER BY updatedAt DESC")
+    suspend fun getAllJournalsForUserOnce(userId: String): List<JournalEntry>
+
     @Query("SELECT * FROM journal_entries WHERE userId = :userId AND isDraft = 1 ORDER BY updatedAt DESC LIMIT 1")
     fun getLatestDraft(userId: String): Flow<JournalEntry?>
 
@@ -40,8 +52,14 @@ interface JournalEntryDao {
     @Update
     suspend fun updateJournal(journal: JournalEntry)
 
+    @Query("UPDATE journal_entries SET bookId = :newBookId WHERE bookId = :oldBookId")
+    suspend fun repointBookId(oldBookId: String, newBookId: String)
+
     @Query("DELETE FROM journal_entries WHERE id = :id")
     suspend fun deleteJournalById(id: String)
+
+    @Query("DELETE FROM journal_entries WHERE id IN (:ids)")
+    suspend fun deleteJournalsByIds(ids: List<String>)
 
     @Query("DELETE FROM journal_entries WHERE userId = :userId AND isDraft = 1")
     suspend fun discardDrafts(userId: String)

@@ -20,7 +20,7 @@ data class JournalEntry(
     val userId: String,
     val bookId: String,
     val title: String,
-    val entryType: String = "Refleksi", // Refleksi, Catatan Bab, Kutipan, Ulasan
+    val entryType: String = "Catatan Bab", // Catatan Bab, Kutipan
     val chapter: String = "",
     val page: String = "",
     val content: String,

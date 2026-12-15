@@ -1,4 +1,9 @@
 <resources>
     <string name="app_name">Lembara</string>
     <string name="default_web_client_id" translatable="false">635633803939-q86lv9o8r0qam3n2qiggq1g33hk8s7o7.apps.googleusercontent.com</string>
+    <string name="welcome_title">Catat &amp; Pantau Bacaan</string>
+    <string name="welcome_subtitle">Atur rak bukumu dan pantau setiap halaman yang selesai dibaca dengan tenang.</string>
+    <string name="welcome_cta_start">Mulai</string>
+    <string name="welcome_cta_next">Lanjut</string>
+    <string name="welcome_cta_skip">Lewati</string>
 </resources>

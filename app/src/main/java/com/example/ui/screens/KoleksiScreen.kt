@@ -1,11 +1,13 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,12 +15,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
@@ -29,7 +36,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -43,31 +49,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.local.entity.UserBookWithBook
 import com.example.ui.components.BookCoverView
+import com.example.ui.components.BookStatusBadge
 import com.example.ui.components.CoverSize
-import com.example.ui.theme.LembaraErrorLight
-import com.example.ui.theme.LembaraSuccessLight
+import com.example.ui.components.RoyalStatusChip
+import com.example.ui.components.ViewModeToggle
 import com.example.ui.viewmodel.LibraryViewModel
-
-private fun getStatusBadgeColors(status: String, isDark: Boolean): Pair<Color, Color> {
-    return when (status) {
-        "Sedang Dibaca" -> Pair(Color(0xFF765C43).copy(alpha = 0.15f), Color(0xFF765C43))
-        "Selesai" -> Pair(LembaraSuccessLight.copy(alpha = 0.15f), LembaraSuccessLight)
-        "Ingin Dibaca" -> Pair(Color(0xFFA58B70).copy(alpha = 0.15f), Color(0xFFA58B70))
-        "Ditunda" -> Pair(LembaraErrorLight.copy(alpha = 0.15f), LembaraErrorLight)
-        else -> Pair(Color.Gray.copy(alpha = 0.15f), Color.Gray)
-    }
-}
 
 @Composable
 fun KoleksiScreen(
@@ -81,21 +77,29 @@ fun KoleksiScreen(
     val filterChips = listOf("Semua", "Sedang Dibaca", "Ingin Dibaca", "Selesai", "Ditunda")
     val chipScrollState = rememberScrollState()
 
-    Box(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+    ) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(if (uiState.isGridView) 2 else 1),
             modifier = Modifier
                 .fillMaxSize()
+                .widthIn(max = 600.dp)
+                .align(Alignment.TopCenter)
                 .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(top = 14.dp, bottom = 96.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item {
-                Spacer(modifier = Modifier.height(12.dp))
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
                             text = "Koleksi Buku",
                             style = MaterialTheme.typography.headlineMedium,
@@ -107,11 +111,18 @@ fun KoleksiScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+
+                    ViewModeToggle(
+                        isGridView = uiState.isGridView,
+                        onViewModeChange = { viewModel.setGridView(it) },
+                        listTag = "library_list_view_button",
+                        gridTag = "library_grid_view_button"
+                    )
                 }
             }
 
             // Search Bar
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 OutlinedTextField(
                     value = uiState.searchQuery,
                     onValueChange = { viewModel.setSearchQuery(it) },
@@ -134,7 +145,9 @@ fun KoleksiScreen(
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -143,7 +156,7 @@ fun KoleksiScreen(
             }
 
             // Status Filter Chips
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -169,42 +182,60 @@ fun KoleksiScreen(
 
             // Empty state
             if (uiState.filteredBooks.isEmpty()) {
-                item {
+                item(span = { GridItemSpan(maxLineSpan) }) {
                     Card(
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp)
                     ) {
                         Column(
-                            modifier = Modifier.padding(28.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(28.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
                             Text(
                                 text = "Tidak Ada Buku yang Cocok",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "Coba ubah kata kunci pencarian atau ganti filter status.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
                 }
             } else {
                 items(uiState.filteredBooks, key = { it.book.id }) { item ->
-                    LibraryBookCard(
-                        item = item,
-                        onClick = { onOpenBookDetail(item.book.id) },
-                        modifier = Modifier.testTag("book_card_${item.book.id}")
-                    )
+                    if (uiState.isGridView) {
+                        LibraryBookGridCard(
+                            item = item,
+                            onClick = { onOpenBookDetail(item.book.id) },
+                            modifier = Modifier.testTag("book_card_${item.book.id}")
+                        )
+                    } else {
+                        LibraryBookCard(
+                            item = item,
+                            onClick = { onOpenBookDetail(item.book.id) },
+                            modifier = Modifier.testTag("book_card_${item.book.id}")
+                        )
+                    }
                 }
-            }
-
-            item {
-                Spacer(modifier = Modifier.height(88.dp))
             }
         }
 
@@ -213,11 +244,11 @@ fun KoleksiScreen(
             onClick = { showAddBookModal = true },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(18.dp),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(bottom = 80.dp, end = 20.dp)
-                .shadow(8.dp, RoundedCornerShape(20.dp))
+                .padding(bottom = 16.dp, end = 20.dp)
+                .shadow(6.dp, RoundedCornerShape(18.dp))
                 .testTag("fab_add_book")
         ) {
             Row(
@@ -256,6 +287,7 @@ fun LibraryBookCard(
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier
             .fillMaxWidth()
@@ -269,7 +301,8 @@ fun LibraryBookCard(
                 title = item.book.title,
                 author = item.book.author,
                 coverTheme = item.book.coverTheme,
-                size = CoverSize.MEDIUM
+                size = CoverSize.MEDIUM,
+                readStatus = item.userBook.status
             )
 
             Column(
@@ -291,24 +324,16 @@ fun LibraryBookCard(
                             text = item.book.category,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
-                    val (badgeBg, badgeText) = getStatusBadgeColors(item.userBook.status, false)
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(badgeBg)
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = item.userBook.status,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = badgeText
-                        )
-                    }
+                    RoyalStatusChip(
+                        status = item.userBook.status,
+                        compact = true
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -333,38 +358,79 @@ fun LibraryBookCard(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Progress Info
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Hal. ${item.userBook.currentPage} / ${item.book.totalPages}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "${item.progressPercent}%",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                LinearProgressIndicator(
-                    progress = { item.progressPercent / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(RoundedCornerShape(50)),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    strokeCap = StrokeCap.Round
+                BookStatusBadge(
+                    status = item.userBook.status,
+                    currentPage = item.userBook.currentPage,
+                    totalPages = item.book.totalPages,
+                    compact = false,
+                    showStatusChip = false
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun LibraryBookGridCard(
+    item: UserBookWithBook,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            BookCoverView(
+                title = item.book.title,
+                author = item.book.author,
+                coverTheme = item.book.coverTheme,
+                size = CoverSize.GRID,
+                readStatus = item.userBook.status
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            RoyalStatusChip(
+                status = item.userBook.status,
+                compact = true
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = item.book.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                minLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Text(
+                text = item.book.author,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            BookStatusBadge(
+                status = item.userBook.status,
+                currentPage = item.userBook.currentPage,
+                totalPages = item.book.totalPages,
+                compact = true,
+                showStatusChip = false
+            )
         }
     }
 }

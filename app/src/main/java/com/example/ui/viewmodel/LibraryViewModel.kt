@@ -3,17 +3,15 @@ package com.example.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.entity.Book
-import com.example.data.local.entity.BookQuote
 import com.example.data.local.entity.JournalEntry
 import com.example.data.local.entity.UserBookWithBook
 import com.example.data.repository.LembaraRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -22,22 +20,26 @@ data class LibraryUiState(
     val filteredBooks: List<UserBookWithBook> = emptyList(),
     val searchQuery: String = "",
     val statusFilter: String = "Semua", // Semua, Sedang Dibaca, Ingin Dibaca, Selesai, Ditunda
+    val isGridView: Boolean = false,
     val isLoading: Boolean = false
 )
 
 class LibraryViewModel(
     private val repository: LembaraRepository,
-    private val userId: String
+    private val userId: String,
+    private val onMessage: ((String) -> Unit)? = null
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
     private val _statusFilter = MutableStateFlow("Semua")
+    private val _isGridView = MutableStateFlow(false)
 
     val uiState: StateFlow<LibraryUiState> = combine(
         repository.getUserBooks(userId, "Semua"),
         _searchQuery,
-        _statusFilter
-    ) { allBooks, query, status ->
+        _statusFilter,
+        _isGridView
+    ) { allBooks, query, status, isGrid ->
         val filtered = allBooks.filter { item ->
             val matchStatus = status == "Semua" || item.userBook.status == status
             val matchQuery = query.isBlank() ||
@@ -51,6 +53,7 @@ class LibraryViewModel(
             filteredBooks = filtered,
             searchQuery = query,
             statusFilter = status,
+            isGridView = isGrid,
             isLoading = false
         )
     }.stateIn(
@@ -67,14 +70,24 @@ class LibraryViewModel(
         _statusFilter.value = filter
     }
 
+    fun setGridView(isGrid: Boolean) {
+        _isGridView.value = isGrid
+    }
+
     fun updateProgress(bookId: String, newPage: Int, totalPages: Int) {
         viewModelScope.launch {
-            repository.updateReadingProgress(
-                userId = userId,
-                bookId = bookId,
-                newPage = newPage,
-                totalPages = totalPages
-            )
+            try {
+                repository.updateReadingProgress(
+                    userId = userId,
+                    bookId = bookId,
+                    newPage = newPage,
+                    totalPages = totalPages
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onMessage?.invoke("Gagal memperbarui progres baca: ${e.localizedMessage ?: "Kesalahan penyimpanan"}")
+            }
         }
     }
 
@@ -90,41 +103,63 @@ class LibraryViewModel(
         status: String = "Sedang Dibaca",
         currentPage: Int = 0
     ) {
+        if (title.isBlank() || author.isBlank()) return
         viewModelScope.launch {
-            val book = Book(
-                id = UUID.randomUUID().toString(),
-                title = title.trim(),
-                author = author.trim(),
-                totalPages = totalPages.coerceAtLeast(1),
-                category = category.trim().ifBlank { "Umum" },
-                coverTheme = coverTheme,
-                year = year.trim(),
-                publisher = publisher.trim(),
-                isbn = isbn.trim()
-            )
-            repository.addBookToUserLibrary(
-                userId = userId,
-                book = book,
-                status = status,
-                currentPage = currentPage
-            )
+            try {
+                val book = Book(
+                    id = UUID.randomUUID().toString(),
+                    title = title.trim(),
+                    author = author.trim(),
+                    totalPages = totalPages.coerceAtLeast(1),
+                    category = category.trim().ifBlank { "Umum" },
+                    coverTheme = coverTheme,
+                    year = year.trim(),
+                    publisher = publisher.trim(),
+                    isbn = isbn.trim()
+                )
+                repository.addBookToUserLibrary(
+                    userId = userId,
+                    book = book,
+                    status = status,
+                    currentPage = currentPage
+                )
+                onMessage?.invoke("Buku ditambahkan ke koleksi")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onMessage?.invoke("Gagal menambahkan buku: ${e.localizedMessage ?: "Kesalahan penyimpanan"}")
+            }
         }
     }
 
     fun addPresetBook(book: Book, status: String = "Sedang Dibaca", currentPage: Int = 0) {
         viewModelScope.launch {
-            repository.addBookToUserLibrary(
-                userId = userId,
-                book = book,
-                status = status,
-                currentPage = currentPage
-            )
+            try {
+                repository.addBookToUserLibrary(
+                    userId = userId,
+                    book = book,
+                    status = status,
+                    currentPage = currentPage
+                )
+                onMessage?.invoke("\"${book.title}\" ditambahkan ke koleksi")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onMessage?.invoke("Gagal menambahkan buku: ${e.localizedMessage ?: "Kesalahan penyimpanan"}")
+            }
         }
     }
 
     fun removeBook(bookId: String) {
         viewModelScope.launch {
-            repository.removeBookFromLibrary(userId, bookId)
+            try {
+                repository.removeBookFromLibrary(userId, bookId)
+                onMessage?.invoke("Buku dihapus dari koleksi")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onMessage?.invoke("Gagal menghapus buku: ${e.localizedMessage ?: "Kesalahan penyimpanan"}")
+            }
         }
     }
 

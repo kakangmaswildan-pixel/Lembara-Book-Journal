@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,17 +32,17 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,11 +59,10 @@ import com.example.ui.components.BookCoverView
 import com.example.ui.components.CoverSize
 import com.example.ui.components.getCoverPalette
 import com.example.ui.viewmodel.LibraryViewModel
-import java.util.UUID
 
 private val PRESET_BOOKS = listOf(
     Book(
-        id = UUID.randomUUID().toString(),
+        id = "lembara-book-5",
         title = "Bumi Manusia",
         author = "Pramoedya Ananta Toer",
         totalPages = 535,
@@ -73,7 +73,7 @@ private val PRESET_BOOKS = listOf(
         coverTheme = "amber"
     ),
     Book(
-        id = UUID.randomUUID().toString(),
+        id = "lembara-preset-pulang",
         title = "Pulang",
         author = "Leila S. Chudori",
         totalPages = 464,
@@ -84,7 +84,7 @@ private val PRESET_BOOKS = listOf(
         coverTheme = "terracotta"
     ),
     Book(
-        id = UUID.randomUUID().toString(),
+        id = "lembara-preset-madilog",
         title = "Madilog",
         author = "Tan Malaka",
         totalPages = 560,
@@ -95,7 +95,7 @@ private val PRESET_BOOKS = listOf(
         coverTheme = "charcoal"
     ),
     Book(
-        id = UUID.randomUUID().toString(),
+        id = "lembara-preset-negeri5menara",
         title = "Negeri 5 Menara",
         author = "Ahmad Fuadi",
         totalPages = 423,
@@ -113,22 +113,25 @@ fun AddBookDialog(
     viewModel: LibraryViewModel,
     onDismiss: () -> Unit
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
     // Manual Form States
-    var title by remember { mutableStateOf("") }
-    var author by remember { mutableStateOf("") }
-    var totalPagesStr by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("Pengembangan Diri") }
-    var coverTheme by remember { mutableStateOf("terracotta") }
-    var year by remember { mutableStateOf("") }
-    var publisher by remember { mutableStateOf("") }
-    var isbn by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("Sedang Dibaca") }
+    var title by rememberSaveable { mutableStateOf("") }
+    var author by rememberSaveable { mutableStateOf("") }
+    var totalPagesStr by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("Pengembangan Diri") }
+    var coverTheme by rememberSaveable { mutableStateOf("terracotta") }
+    var year by rememberSaveable { mutableStateOf("") }
+    var publisher by rememberSaveable { mutableStateOf("") }
+    var isbn by rememberSaveable { mutableStateOf("") }
+    var status by rememberSaveable { mutableStateOf("Sedang Dibaca") }
 
     val themes = listOf("terracotta", "navy", "sage", "ocean", "amber", "charcoal")
     val statuses = listOf("Sedang Dibaca", "Ingin Dibaca", "Selesai", "Ditunda")
     var statusDropdownExpanded by remember { mutableStateOf(false) }
+    val parsedPages = totalPagesStr.toIntOrNull() ?: 0
+    val isPagesInvalid = totalPagesStr.isNotEmpty() && parsedPages <= 0
+    val isManualFormValid = title.isNotBlank() && author.isNotBlank() && parsedPages > 0
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -141,6 +144,7 @@ fun AddBookDialog(
             Column(
                 modifier = Modifier
                     .padding(20.dp)
+                    .imePadding()
                     .verticalScroll(rememberScrollState())
             ) {
                 // Dialog Header
@@ -234,7 +238,27 @@ fun AddBookDialog(
                         }
                     }
                 } else {
-                    // Manual Input Form
+                    // Manual Input Form with Live 2D Book Preview Asset
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Pratinjau Sampul Buku",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        BookCoverView(
+                            title = title.ifBlank { "Judul Buku" },
+                            author = author.ifBlank { "Nama Penulis" },
+                            coverTheme = coverTheme,
+                            size = CoverSize.MEDIUM
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
@@ -260,8 +284,14 @@ fun AddBookDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedTextField(
                             value = totalPagesStr,
-                            onValueChange = { totalPagesStr = it },
+                            onValueChange = { totalPagesStr = it.filter(Char::isDigit).take(5) },
                             label = { Text("Total Halaman *") },
+                            isError = isPagesInvalid,
+                            supportingText = if (isPagesInvalid) {
+                                { Text("Minimal 1 halaman") }
+                            } else {
+                                null
+                            },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
@@ -281,7 +311,7 @@ fun AddBookDialog(
 
                     // Cover Theme Color Picker
                     Text(
-                        text = "Warna Sampul Buku:",
+                        text = "Pilih Warna Sampul Buku:",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -334,7 +364,7 @@ fun AddBookDialog(
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor()
+                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                         )
                         ExposedDropdownMenu(
                             expanded = statusDropdownExpanded,
@@ -365,8 +395,9 @@ fun AddBookDialog(
                         )
                         OutlinedTextField(
                             value = year,
-                            onValueChange = { year = it },
+                            onValueChange = { year = it.filter(Char::isDigit).take(4) },
                             label = { Text("Tahun") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f)
@@ -377,23 +408,23 @@ fun AddBookDialog(
 
                     Button(
                         onClick = {
-                            val pages = totalPagesStr.toIntOrNull() ?: 100
-                            if (title.isNotBlank() && author.isNotBlank()) {
+                            if (isManualFormValid) {
                                 viewModel.addBook(
                                     title = title,
                                     author = author,
-                                    totalPages = pages,
+                                    totalPages = parsedPages,
                                     category = category,
                                     coverTheme = coverTheme,
                                     year = year,
                                     publisher = publisher,
                                     isbn = isbn,
-                                    status = status
+                                    status = status,
+                                    currentPage = if (status == "Selesai") parsedPages else 0
                                 )
                                 onDismiss()
                             }
                         },
-                        enabled = title.isNotBlank() && author.isNotBlank(),
+                        enabled = isManualFormValid,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth().height(48.dp).testTag("confirm_add_book_button")
                     ) {

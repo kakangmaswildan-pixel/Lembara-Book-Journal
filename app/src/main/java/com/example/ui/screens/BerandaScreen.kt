@@ -1,11 +1,12 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,15 +14,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BookmarkAdded
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
@@ -57,13 +58,16 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.local.entity.JournalEntry
+import com.example.data.local.entity.UserBookWithBook
 import com.example.ui.components.BookCoverView
+import com.example.ui.components.BookmarkStreakBadge
 import com.example.ui.components.CoverSize
 import com.example.ui.theme.LembaraSuccessLight
 import com.example.ui.viewmodel.HomeViewModel
@@ -83,7 +87,7 @@ private fun getGreeting(): String {
 }
 
 private fun formatDate(timestamp: Long): String {
-    val sdf = SimpleDateFormat("dd MMM yyyy", Locale("id", "ID"))
+    val sdf = SimpleDateFormat("dd MMM yyyy", Locale.forLanguageTag("id-ID"))
     return sdf.format(Date(timestamp))
 }
 
@@ -93,7 +97,6 @@ fun BerandaScreen(
     onNavigateToLibrary: () -> Unit,
     onNavigateToJournals: () -> Unit,
     onNavigateToQuotes: () -> Unit,
-    onNavigateToProfile: () -> Unit,
     onOpenBookDetail: (String) -> Unit,
     onOpenJournalEditor: (String?, String?) -> Unit,
     modifier: Modifier = Modifier
@@ -101,16 +104,22 @@ fun BerandaScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showProgressDialogForBook by remember { mutableStateOf<String?>(null) }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .widthIn(max = 600.dp)
+                .align(Alignment.TopCenter)
                 .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp)
+            contentPadding = PaddingValues(top = 14.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item {
-                Spacer(modifier = Modifier.height(12.dp))
-                // Header: Greeting & Profile Avatar
+                // Header: Greeting & Quotes Button
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -131,64 +140,49 @@ fun BerandaScreen(
                         )
                     }
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    // Quotes Button
+                    Surface(
+                        onClick = onNavigateToQuotes,
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = ButtonDefaults.outlinedButtonBorder(enabled = true),
+                        modifier = Modifier.testTag("home_quotes_button")
                     ) {
-                        // Quotes Button
-                        Surface(
-                            onClick = onNavigateToQuotes,
-                            shape = RoundedCornerShape(50),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = ButtonDefaults.outlinedButtonBorder,
-                            modifier = Modifier.testTag("home_quotes_button")
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.FormatQuote,
-                                    contentDescription = "Kutipan",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = "Kutipan (${uiState.quoteCount})",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-
-                        // Profile Avatar
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                                .clickable { onNavigateToProfile() }
-                                .testTag("home_profile_avatar"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val initials = uiState.profile?.name
-                                ?.split(" ")
-                                ?.mapNotNull { it.firstOrNull()?.toString() }
-                                ?.take(2)
-                                ?.joinToString("") ?: "LP"
+                            Icon(
+                                imageVector = Icons.Default.FormatQuote,
+                                contentDescription = "Kutipan",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
+                            )
                             Text(
-                                text = initials.uppercase(),
-                                fontFamily = FontFamily.Serif,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
+                                text = "Kutipan (${uiState.quoteCount})",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
                 }
+            }
+
+            // Royal Bookmark Streak Badge
+            item {
+                BookmarkStreakBadge(
+                    streak = uiState.readingStreak,
+                    onClick = {
+                        val currentBook = uiState.currentlyReading
+                        if (currentBook != null) {
+                            showProgressDialogForBook = currentBook.book.id
+                        } else {
+                            onNavigateToLibrary()
+                        }
+                    }
+                )
             }
 
             // Summary Stats Strip (3 Cards)
@@ -197,7 +191,6 @@ fun BerandaScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // Stat 1: Completed Books
                     StatCard(
                         title = "Buku",
                         subtitle = "Selesai",
@@ -208,7 +201,6 @@ fun BerandaScreen(
                         modifier = Modifier.weight(1f).testTag("stat_completed_books")
                     )
 
-                    // Stat 2: Journals
                     StatCard(
                         title = "Jurnal",
                         subtitle = "Catatan",
@@ -219,14 +211,13 @@ fun BerandaScreen(
                         modifier = Modifier.weight(1f).testTag("stat_journals")
                     )
 
-                    // Stat 3: Total Pages
                     StatCard(
                         title = "Total",
                         subtitle = "Halaman",
                         value = "${uiState.totalPagesRead}",
                         icon = Icons.Default.Layers,
                         iconColor = MaterialTheme.colorScheme.secondary,
-                        onClick = onNavigateToProfile,
+                        onClick = onNavigateToLibrary,
                         modifier = Modifier.weight(1f).testTag("stat_pages_read")
                     )
                 }
@@ -272,7 +263,8 @@ fun BerandaScreen(
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surface
                             ),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("hero_current_reading_card")
@@ -288,7 +280,8 @@ fun BerandaScreen(
                                         title = current.book.title,
                                         author = current.book.author,
                                         coverTheme = current.book.coverTheme,
-                                        size = CoverSize.MEDIUM
+                                        size = CoverSize.MEDIUM,
+                                        readStatus = current.userBook.status
                                     )
 
                                     Column(
@@ -329,7 +322,6 @@ fun BerandaScreen(
 
                                         Spacer(modifier = Modifier.height(10.dp))
 
-                                        // Progress Info
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -366,7 +358,6 @@ fun BerandaScreen(
 
                                 Spacer(modifier = Modifier.height(16.dp))
 
-                                // Quick Actions
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -410,14 +401,16 @@ fun BerandaScreen(
                             }
                         }
                     } else {
-                        // Empty current reading prompt
                         Card(
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(24.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Icon(
@@ -429,12 +422,15 @@ fun BerandaScreen(
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Text(
                                     text = "Belum Ada Buku yang Sedang Dibaca",
-                                    style = MaterialTheme.typography.titleMedium
+                                    style = MaterialTheme.typography.titleMedium,
+                                    textAlign = TextAlign.Center
                                 )
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "Pilih buku dari koleksi Anda untuk memulai sesi membaca.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Button(onClick = onNavigateToLibrary) {
@@ -497,18 +493,22 @@ fun BerandaScreen(
             if (uiState.recentJournals.isEmpty()) {
                 item {
                     Card(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(20.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
                                 text = "Belum ada catatan jurnal bacaan.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             TextButton(onClick = { onOpenJournalEditor(null, null) }) {
@@ -518,17 +518,13 @@ fun BerandaScreen(
                     }
                 }
             } else {
-                items(uiState.recentJournals) { journal ->
+                items(uiState.recentJournals, key = { it.id }) { journal ->
                     JournalItemCard(
                         journal = journal,
                         onClick = { onOpenJournalEditor(journal.id, null) },
                         modifier = Modifier.testTag("journal_card_${journal.id}")
                     )
                 }
-            }
-
-            item {
-                Spacer(modifier = Modifier.height(80.dp))
             }
         }
 
@@ -537,11 +533,11 @@ fun BerandaScreen(
             onClick = { onOpenJournalEditor(null, null) },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(18.dp),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(bottom = 80.dp, end = 20.dp)
-                .shadow(8.dp, RoundedCornerShape(20.dp))
+                .padding(bottom = 16.dp, end = 20.dp)
+                .shadow(6.dp, RoundedCornerShape(18.dp))
                 .testTag("fab_write_journal")
         ) {
             Row(
@@ -592,6 +588,7 @@ private fun StatCard(
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier.clickable { onClick() }
     ) {
@@ -638,6 +635,7 @@ fun JournalItemCard(
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier
             .fillMaxWidth()
@@ -720,7 +718,7 @@ fun JournalItemCard(
 
 @Composable
 fun QuickProgressDialog(
-    currentBook: com.example.data.local.entity.UserBookWithBook,
+    currentBook: UserBookWithBook,
     onDismiss: () -> Unit,
     onSave: (Int) -> Unit
 ) {
@@ -776,7 +774,6 @@ fun QuickProgressDialog(
                     modifier = Modifier.testTag("progress_slider")
                 )
 
-                // Quick jump pills (+5, +10, +25)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly

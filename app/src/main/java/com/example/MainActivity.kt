@@ -6,16 +6,24 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,38 +36,44 @@ import com.example.ui.components.BottomNavBar
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.BerandaScreen
 import com.example.ui.screens.BookDetailScreen
+import com.example.ui.screens.JournalDetailScreen
 import com.example.ui.screens.JournalEditorScreen
 import com.example.ui.screens.JurnalScreen
 import com.example.ui.screens.KoleksiScreen
+import com.example.ui.screens.OnboardingTutorialScreen
 import com.example.ui.screens.ProfileScreen
-import com.example.ui.screens.QuotesScreen
+import com.example.ui.screens.WelcomeScreen
 import com.example.ui.theme.LembaraTheme
 import com.example.ui.viewmodel.AuthViewModel
 import com.example.ui.viewmodel.HomeViewModel
 import com.example.ui.viewmodel.JournalViewModel
+import com.example.ui.viewmodel.LembaraViewModelFactory
 import com.example.ui.viewmodel.LibraryViewModel
 import com.example.ui.viewmodel.MainViewModel
 import com.example.ui.viewmodel.QuoteViewModel
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+
+    private val database by lazy { LembaraDatabase.getInstance(applicationContext) }
+    private val repository by lazy { LembaraRepository(database) }
+    private val sessionManager by lazy { SessionManager(applicationContext) }
+    private val authManager by lazy { AuthManager(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val database = LembaraDatabase.getInstance(applicationContext)
-        val repository = LembaraRepository(database)
-        val sessionManager = SessionManager(applicationContext)
-        val authManager = AuthManager(applicationContext)
-
         setContent {
-            val mainViewModel = remember {
-                MainViewModel(authManager, sessionManager, repository)
-            }
-            val authViewModel = remember {
-                AuthViewModel(authManager, sessionManager, repository)
-            }
+            val mainViewModel: MainViewModel = viewModel(
+                factory = LembaraViewModelFactory {
+                    MainViewModel(authManager, sessionManager, repository)
+                }
+            )
+            val authViewModel: AuthViewModel = viewModel(
+                factory = LembaraViewModelFactory {
+                    AuthViewModel(authManager, sessionManager, repository)
+                }
+            )
 
             val session by mainViewModel.session.collectAsStateWithLifecycle()
             val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
@@ -83,15 +97,35 @@ class MainActivity : ComponentActivity() {
                 val userId = session.userId
 
                 if (userId == null) {
-                    // Unauthenticated state: show Firebase Authentication screen
-                    AuthScreen(
-                        viewModel = authViewModel,
-                        onAuthenticated = {
-                            mainViewModel.navigateTab("beranda")
+                    AnimatedContent(
+                        targetState = !session.hasSeenWelcome,
+                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        label = "welcome_to_auth_transition"
+                    ) { showWelcome ->
+                        if (showWelcome) {
+                            WelcomeScreen(
+                                onGetStarted = {
+                                    authViewModel.setTab(false)
+                                    mainViewModel.setWelcomeSeen(true)
+                                },
+                                onLogin = {
+                                    authViewModel.setTab(true)
+                                    mainViewModel.setWelcomeSeen(true)
+                                }
+                            )
+                        } else {
+                            AuthScreen(
+                                viewModel = authViewModel,
+                                onAuthenticated = {
+                                    mainViewModel.navigateTab("beranda")
+                                },
+                                onBackToWelcome = {
+                                    mainViewModel.setWelcomeSeen(false)
+                                }
+                            )
                         }
-                    )
+                    }
                 } else {
-                    // Authenticated state: resolve isolated local workspace for current UID
                     LembaraWorkspaceApp(
                         userId = userId,
                         repository = repository,
@@ -111,25 +145,82 @@ fun LembaraWorkspaceApp(
 ) {
     val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val session by mainViewModel.session.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
 
     val profile by repository.getProfile(userId).collectAsStateWithLifecycle(initialValue = null)
 
-    // ViewModels scoped to this workspace
-    val homeViewModel = remember(userId) { HomeViewModel(repository, userId) }
-    val libraryViewModel = remember(userId) { LibraryViewModel(repository, userId) }
-    val journalViewModel = remember(userId) { JournalViewModel(repository, userId) }
-    val quoteViewModel = remember(userId) { QuoteViewModel(repository, userId) }
+    var isPreparingWorkspace by remember(userId) { mutableStateOf(true) }
+    var shouldShowTutorial by remember(userId) { mutableStateOf(false) }
 
-    // Intercept hardware back button when on sub-screens
-    BackHandler(enabled = uiState.currentScreen !in listOf("beranda", "auth")) {
+    LaunchedEffect(userId) {
+        try {
+            val isNewEmptyUser = repository.prepareWorkspaceForUser(userId, session.userName ?: "Pembaca Lembara")
+            val tutorialAlreadyDone = userId in session.completedTutorialUsers
+            if (!tutorialAlreadyDone && isNewEmptyUser) {
+                shouldShowTutorial = true
+            } else {
+                if (!tutorialAlreadyDone) {
+                    mainViewModel.completeTutorial(userId)
+                }
+                shouldShowTutorial = false
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            mainViewModel.showToast("Gagal memuat koleksi bacaanmu")
+        } finally {
+            isPreparingWorkspace = false
+        }
+    }
+
+    val homeViewModel: HomeViewModel = viewModel(
+        key = "home_$userId",
+        factory = LembaraViewModelFactory { HomeViewModel(repository, userId, mainViewModel::showToast) }
+    )
+    val libraryViewModel: LibraryViewModel = viewModel(
+        key = "library_$userId",
+        factory = LembaraViewModelFactory { LibraryViewModel(repository, userId, mainViewModel::showToast) }
+    )
+    val journalViewModel: JournalViewModel = viewModel(
+        key = "journal_$userId",
+        factory = LembaraViewModelFactory { JournalViewModel(repository, userId, mainViewModel::showToast) }
+    )
+    val quoteViewModel: QuoteViewModel = viewModel(
+        key = "quote_$userId",
+        factory = LembaraViewModelFactory { QuoteViewModel(repository, userId, mainViewModel::showToast) }
+    )
+    val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
+
+    if (isPreparingWorkspace) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+
+    if (shouldShowTutorial) {
+        OnboardingTutorialScreen(
+            userName = profile?.name ?: session.userName ?: "Pembaca",
+            libraryViewModel = libraryViewModel,
+            journalViewModel = journalViewModel,
+            onTutorialFinished = {
+                mainViewModel.completeTutorial(userId)
+                shouldShowTutorial = false
+                mainViewModel.navigateTab("beranda")
+            }
+        )
+        return
+    }
+
+    val isTopLevelTab = uiState.currentScreen in listOf("beranda", "koleksi", "jurnal", "profile")
+
+    BackHandler(enabled = !isTopLevelTab && uiState.currentScreen != "auth") {
         mainViewModel.navigateBack()
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            // Keep bottom nav bar visible on primary tabs; hide in distraction-free journal editor
-            if (uiState.currentScreen != "journal-editor") {
+            if (isTopLevelTab) {
                 BottomNavBar(
                     activeTab = uiState.activeTab,
                     onTabSelected = { tab ->
@@ -143,7 +234,7 @@ fun LembaraWorkspaceApp(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             when (uiState.currentScreen) {
                 "beranda" -> {
@@ -151,8 +242,7 @@ fun LembaraWorkspaceApp(
                         viewModel = homeViewModel,
                         onNavigateToLibrary = { mainViewModel.navigateTab("koleksi") },
                         onNavigateToJournals = { mainViewModel.navigateTab("jurnal") },
-                        onNavigateToQuotes = { mainViewModel.navigateScreen("quotes") },
-                        onNavigateToProfile = { mainViewModel.navigateScreen("profile") },
+                        onNavigateToQuotes = { mainViewModel.navigateTab("jurnal") },
                         onOpenBookDetail = { bookId ->
                             mainViewModel.navigateScreen("book-detail", bookId = bookId)
                         },
@@ -175,8 +265,27 @@ fun LembaraWorkspaceApp(
                 }
                 "jurnal" -> {
                     JurnalScreen(
-                        viewModel = journalViewModel,
+                        journalViewModel = journalViewModel,
+                        quoteViewModel = quoteViewModel,
                         onOpenEditor = { journalId, bookId ->
+                            mainViewModel.navigateScreen(
+                                screen = "journal-editor",
+                                journalId = journalId,
+                                presetBookId = bookId
+                            )
+                        },
+                        onOpenJournalDetail = { journalId ->
+                            mainViewModel.navigateToJournalDetail(journalId)
+                        }
+                    )
+                }
+                "journal-detail" -> {
+                    val jId = uiState.selectedJournalId ?: ""
+                    JournalDetailScreen(
+                        journalId = jId,
+                        viewModel = journalViewModel,
+                        onBack = { mainViewModel.navigateBack() },
+                        onEditJournal = { journalId, bookId ->
                             mainViewModel.navigateScreen(
                                 screen = "journal-editor",
                                 journalId = journalId,
@@ -208,21 +317,17 @@ fun LembaraWorkspaceApp(
                         onBack = { mainViewModel.navigateBack() }
                     )
                 }
-                "quotes" -> {
-                    QuotesScreen(
-                        viewModel = quoteViewModel,
-                        onBack = { mainViewModel.navigateBack() }
-                    )
-                }
                 "profile" -> {
                     ProfileScreen(
                         profile = profile,
                         session = session,
                         mainViewModel = mainViewModel,
                         onSaveProfile = { updated ->
-                            scope.launch { repository.saveProfile(updated) }
+                            mainViewModel.saveProfile(updated)
                         },
-                        onBack = { mainViewModel.navigateBack() }
+                        onBack = { mainViewModel.navigateBack() },
+                        badges = homeUiState.literacyBadges,
+                        statistics = homeUiState.literacyStatistics
                     )
                 }
             }

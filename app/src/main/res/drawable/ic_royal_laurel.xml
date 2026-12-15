@@ -1,0 +1,71 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Left and Right Curved Laurel Stems -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M22,40 Q10,34 10,20 Q10,12 15,8"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeColor="#C6A15B" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M26,40 Q38,34 38,20 Q38,12 33,8"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeColor="#C6A15B" />
+
+    <!-- Center Tie Ribbon -->
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M21,39 L27,39 L25.5,43 L24,41 L22.5,43 Z" />
+
+    <!-- Left Laurel Leaves (Outer & Inner Pairs) -->
+    <path
+        android:fillColor="#E9D49A"
+        android:pathData="M15,35 Q10,35 9,31 Q13,31 15,35 Z" />
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M16,33 Q19,30 18,27 Q14,29 16,33 Z" />
+    <path
+        android:fillColor="#E9D49A"
+        android:pathData="M11,27 Q6,26 6,21 Q10,22 11,27 Z" />
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M12,25 Q16,22 15,18 Q11,20 12,25 Z" />
+    <path
+        android:fillColor="#E9D49A"
+        android:pathData="M11,18 Q7,15 8,11 Q12,13 11,18 Z" />
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M13,16 Q17,14 17,10 Q13,12 13,16 Z" />
+    <path
+        android:fillColor="#E9D49A"
+        android:pathData="M15,9 Q14,5 18,5 Q18,8 15,9 Z" />
+
+    <!-- Right Laurel Leaves (Symmetric Outer & Inner Pairs) -->
+    <path
+        android:fillColor="#E9D49A"
+        android:pathData="M33,35 Q38,35 39,31 Q35,31 33,35 Z" />
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M32,33 Q29,30 30,27 Q34,29 32,33 Z" />
+    <path
+        android:fillColor="#E9D49A"
+        android:pathData="M37,27 Q42,26 42,21 Q38,22 37,27 Z" />
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M36,25 Q32,22 33,18 Q37,20 36,25 Z" />
+    <path
+        android:fillColor="#E9D49A"
+        android:pathData="M37,18 Q41,15 40,11 Q36,13 37,18 Z" />
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M35,16 Q31,14 31,10 Q35,12 35,16 Z" />
+    <path
+        android:fillColor="#E9D49A"
+        android:pathData="M33,9 Q34,5 30,5 Q30,8 33,9 Z" />
+</vector>

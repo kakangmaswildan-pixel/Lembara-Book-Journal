@@ -1,0 +1,55 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Small Royal Crown at the Peak -->
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M19,10 L17,4 L21,7 L24,3 L27,7 L31,4 L29,10 Z" />
+
+    <!-- Classical Palace Pediment / Roof -->
+    <path
+        android:fillColor="#713C43"
+        android:pathData="M6,17 L24,10 L42,17 Z" />
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M5,17 L43,17 L43,19.5 L5,19.5 Z" />
+
+    <!-- Two Classical Columns -->
+    <path
+        android:fillColor="#E9D49A"
+        android:pathData="M9,20 L13,20 L13,38 L9,38 Z" />
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M8,19.5 L14,19.5 L14,21.5 L8,21.5 Z M8,36.5 L14,36.5 L14,38.5 L8,38.5 Z" />
+
+    <path
+        android:fillColor="#E9D49A"
+        android:pathData="M35,20 L39,20 L39,38 L35,38 Z" />
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M34,19.5 L40,19.5 L40,21.5 L34,21.5 Z M34,36.5 L40,36.5 L40,38.5 L34,38.5 Z" />
+
+    <!-- Open Book in the Center -->
+    <path
+        android:fillColor="#713C43"
+        android:pathData="M15.5,24 Q20,22 24,25 Q28,22 32.5,24 L32.5,35 Q28,33 24,36 Q20,33 15.5,35 Z" />
+    <path
+        android:fillColor="#F4EBDD"
+        android:pathData="M17,25.2 Q20.5,23.6 24,26 Q27.5,23.6 31,25.2 L31,33.5 Q27.5,32 24,34.4 Q20.5,32 17,33.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,26 L24,34.4"
+        android:strokeWidth="1.0"
+        android:strokeColor="#C6A15B" />
+
+    <!-- Palace Library Stepped Base -->
+    <path
+        android:fillColor="#713C43"
+        android:pathData="M6,38.5 L42,38.5 L42,41.5 L6,41.5 Z" />
+    <path
+        android:fillColor="#C6A15B"
+        android:pathData="M4,42 L44,42 L44,45 L4,45 Z" />
+</vector>

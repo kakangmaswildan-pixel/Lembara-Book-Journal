@@ -18,6 +18,9 @@ interface ReadingSessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSession(session: ReadingSession)
 
+    @Query("UPDATE reading_sessions SET bookId = :newBookId WHERE bookId = :oldBookId")
+    suspend fun repointBookId(oldBookId: String, newBookId: String)
+
     @Query("DELETE FROM reading_sessions WHERE id = :id")
     suspend fun deleteSession(id: String)
 }

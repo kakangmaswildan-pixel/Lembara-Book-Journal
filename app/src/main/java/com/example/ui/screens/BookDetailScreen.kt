@@ -1,5 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +49,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -62,8 +69,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.components.BookCoverView
+import com.example.ui.components.BookStatusBadge
 import com.example.ui.components.CoverSize
+import com.example.ui.components.RoyalStatusChip
 import com.example.ui.viewmodel.LibraryViewModel
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,8 +90,18 @@ fun BookDetailScreen(
 
     var selectedSectionTab by remember { mutableIntStateOf(0) } // 0: Jurnal, 1: Kutipan, 2: Info Buku
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+    var hasTimedOutMissing by remember(bookId) { mutableStateOf(false) }
 
     val currentItem = bookDetail
+
+    LaunchedEffect(bookId, currentItem) {
+        if (currentItem != null) {
+            hasTimedOutMissing = false
+        } else {
+            delay(400)
+            hasTimedOutMissing = true
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -93,11 +113,13 @@ fun BookDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = { showDeleteConfirmDialog = true },
-                        modifier = Modifier.testTag("book_detail_delete_button")
-                    ) {
-                        Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus dari koleksi", tint = MaterialTheme.colorScheme.error)
+                    if (currentItem != null) {
+                        IconButton(
+                            onClick = { showDeleteConfirmDialog = true },
+                            modifier = Modifier.testTag("book_detail_delete_button")
+                        ) {
+                            Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus dari koleksi", tint = MaterialTheme.colorScheme.error)
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -109,10 +131,25 @@ fun BookDetailScreen(
     ) { innerPadding ->
         if (currentItem == null) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Memuat data buku...")
+                if (hasTimedOutMissing) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "Buku tidak ditemukan di koleksi.",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Button(onClick = onBack) {
+                            Text("Kembali")
+                        }
+                    }
+                } else {
+                    Text("Memuat data buku...")
+                }
             }
         } else {
             val book = currentItem.book
@@ -141,7 +178,8 @@ fun BookDetailScreen(
                             title = book.title,
                             author = book.author,
                             coverTheme = book.coverTheme,
-                            size = CoverSize.LARGE
+                            size = CoverSize.LARGE,
+                            readStatus = userBook.status
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -162,12 +200,15 @@ fun BookDetailScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(50))
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                                    .padding(horizontal = 10.dp, vertical = 3.dp)
+                                    .padding(horizontal = 10.dp, vertical = 4.dp)
                             ) {
                                 Text(
                                     text = book.category,
@@ -176,19 +217,7 @@ fun BookDetailScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(MaterialTheme.colorScheme.primaryContainer)
-                                    .padding(horizontal = 10.dp, vertical = 3.dp)
-                            ) {
-                                Text(
-                                    text = userBook.status,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                            RoyalStatusChip(status = userBook.status)
                         }
                     }
                 }
@@ -222,13 +251,32 @@ fun BookDetailScreen(
 
                             Spacer(modifier = Modifier.height(4.dp))
 
-                            Text(
-                                text = "Halaman ${currentPageSlider.toInt()} dari $totalPages",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            AnimatedContent(
+                                targetState = currentPageSlider.toInt(),
+                                transitionSpec = {
+                                    (slideInHorizontally { width -> width } + fadeIn()).togetherWith(
+                                        slideOutHorizontally { width -> -width } + fadeOut()
+                                    )
+                                },
+                                label = "page_slide_animation"
+                            ) { page ->
+                                Text(
+                                    text = "Halaman $page dari $totalPages",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
 
                             Spacer(modifier = Modifier.height(10.dp))
+
+                            BookStatusBadge(
+                                status = userBook.status,
+                                currentPage = currentPageSlider.toInt(),
+                                totalPages = totalPages,
+                                showStatusChip = false
+                            )
+
+                            Spacer(modifier = Modifier.height(6.dp))
 
                             Slider(
                                 value = currentPageSlider,
@@ -340,7 +388,7 @@ fun BookDetailScreen(
                                 )
                             }
                         } else {
-                            items(journals) { j ->
+                            items(journals, key = { it.id }) { j ->
                                 JournalItemCard(
                                     journal = j,
                                     onClick = { onOpenJournalEditor(j.id, book.id) }
@@ -360,25 +408,33 @@ fun BookDetailScreen(
                                 )
                             }
                         } else {
-                            items(quotes) { q ->
+                            items(quotes, key = { it.id }) { q ->
+                                val quoteDisplay = q.quoteText.ifBlank { q.content }
+                                val reflectionDisplay = if (q.content.isNotBlank() && q.content.trim() != quoteDisplay.trim()) {
+                                    q.content
+                                } else {
+                                    ""
+                                }
                                 Card(
                                     shape = RoundedCornerShape(16.dp),
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onOpenJournalEditor(q.id, book.id) }
                                 ) {
                                     Column(modifier = Modifier.padding(16.dp)) {
                                         Text(
-                                            text = "\"${q.quote}\"",
+                                            text = "\"$quoteDisplay\"",
                                             fontFamily = FontFamily.Serif,
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
-                                        if (q.reflection.isNotBlank()) {
+                                        if (reflectionDisplay.isNotBlank()) {
                                             Spacer(modifier = Modifier.height(6.dp))
                                             Text(
-                                                text = q.reflection,
+                                                text = reflectionDisplay,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -429,7 +485,7 @@ fun BookDetailScreen(
             onDismissRequest = { showDeleteConfirmDialog = false },
             title = { Text("Hapus dari Koleksi?") },
             text = {
-                Text("Buku ini akan dihapus dari daftar koleksi Anda. Seluruh catatan jurnal dan kutipan Anda akan tetap tersimpan secara aman di ruang kerja lokal.")
+                Text("Buku ini akan dihapus dari daftar koleksi Anda. Seluruh catatan jurnal dan kutipanmu akan tetap tersimpan dengan aman.")
             },
             confirmButton = {
                 Button(

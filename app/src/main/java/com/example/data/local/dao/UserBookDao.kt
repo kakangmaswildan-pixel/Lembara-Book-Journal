@@ -16,6 +16,12 @@ interface UserBookDao {
     @Query("SELECT * FROM user_books WHERE userId = :userId ORDER BY updatedAt DESC")
     fun getAllUserBooks(userId: String): Flow<List<UserBookWithBook>>
 
+    @Query("SELECT * FROM user_books WHERE userId = :userId ORDER BY updatedAt DESC")
+    suspend fun getAllUserBooksRawOnce(userId: String): List<UserBook>
+
+    @Query("SELECT * FROM user_books WHERE bookId = :bookId")
+    suspend fun getUserBooksByBookIdOnce(bookId: String): List<UserBook>
+
     @Transaction
     @Query("SELECT * FROM user_books WHERE userId = :userId AND status = :status ORDER BY updatedAt DESC")
     fun getUserBooksByStatus(userId: String, status: String): Flow<List<UserBookWithBook>>
@@ -63,4 +69,7 @@ interface UserBookDao {
 
     @Query("DELETE FROM user_books WHERE userId = :userId AND bookId = :bookId")
     suspend fun deleteUserBook(userId: String, bookId: String)
+
+    @Query("DELETE FROM user_books WHERE id = :id")
+    suspend fun deleteUserBookById(id: String)
 }

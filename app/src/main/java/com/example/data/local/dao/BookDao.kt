@@ -13,6 +13,9 @@ interface BookDao {
     @Query("SELECT * FROM books ORDER BY title ASC")
     fun getAllBooks(): Flow<List<Book>>
 
+    @Query("SELECT * FROM books ORDER BY createdAt ASC")
+    suspend fun getAllBooksOnce(): List<Book>
+
     @Query("SELECT * FROM books WHERE id = :id LIMIT 1")
     fun getBookById(id: String): Flow<Book?>
 
@@ -30,4 +33,7 @@ interface BookDao {
 
     @Query("DELETE FROM books WHERE id = :id")
     suspend fun deleteBookById(id: String)
+
+    @Query("DELETE FROM books WHERE id IN (:ids)")
+    suspend fun deleteBooksByIds(ids: List<String>)
 }

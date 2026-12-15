@@ -6,10 +6,12 @@ import com.example.data.local.entity.JournalEntry
 import com.example.data.local.entity.LocalProfile
 import com.example.data.local.entity.UserBookWithBook
 import com.example.data.repository.LembaraRepository
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.ui.model.LiteracyBadge
+import com.example.ui.model.LiteracyStatistics
+import com.example.ui.model.ReadingStreak
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -21,6 +23,11 @@ private data class HomeStats(
     val quoteCount: Int
 )
 
+private data class HomeGamification(
+    val statistics: LiteracyStatistics,
+    val badges: List<LiteracyBadge>
+)
+
 data class HomeUiState(
     val profile: LocalProfile? = null,
     val currentlyReading: UserBookWithBook? = null,
@@ -29,12 +36,18 @@ data class HomeUiState(
     val journalCount: Int = 0,
     val quoteCount: Int = 0,
     val recentJournals: List<JournalEntry> = emptyList(),
+    val readingStreak: ReadingStreak = ReadingStreak(),
+    val streakDays: Int = 0,
+    val readToday: Boolean = false,
+    val literacyStatistics: LiteracyStatistics = LiteracyStatistics(),
+    val literacyBadges: List<LiteracyBadge> = emptyList(),
     val isLoading: Boolean = false
 )
 
 class HomeViewModel(
     private val repository: LembaraRepository,
-    private val userId: String
+    private val userId: String,
+    private val onMessage: ((String) -> Unit)? = null
 ) : ViewModel() {
 
     private val statsFlow = combine(
@@ -46,13 +59,22 @@ class HomeViewModel(
         HomeStats(completed, pages, journals, quotes)
     }
 
+    private val gamificationFlow = combine(
+        repository.getLiteracyStatistics(userId),
+        repository.getLiteracyBadges(userId)
+    ) { statistics, badges ->
+        HomeGamification(statistics, badges)
+    }
+
     val uiState: StateFlow<HomeUiState> = combine(
         repository.getProfile(userId),
         repository.getUserBooks(userId, "Semua"),
         statsFlow,
-        repository.getPublishedJournals(userId)
-    ) { profile, userBooks, stats, journals ->
+        repository.getPublishedJournals(userId),
+        gamificationFlow
+    ) { profile, userBooks, stats, journals, gamification ->
         val current = userBooks.find { it.userBook.status == "Sedang Dibaca" } ?: userBooks.firstOrNull()
+        val streak = gamification.statistics.readingStreak
         HomeUiState(
             profile = profile,
             currentlyReading = current,
@@ -61,6 +83,11 @@ class HomeViewModel(
             journalCount = stats.journalCount,
             quoteCount = stats.quoteCount,
             recentJournals = journals.take(3),
+            readingStreak = streak,
+            streakDays = streak.currentStreak,
+            readToday = streak.readToday,
+            literacyStatistics = gamification.statistics,
+            literacyBadges = gamification.badges,
             isLoading = false
         )
     }.stateIn(
@@ -71,12 +98,18 @@ class HomeViewModel(
 
     fun updateReadingProgress(bookId: String, newPage: Int, totalPages: Int) {
         viewModelScope.launch {
-            repository.updateReadingProgress(
-                userId = userId,
-                bookId = bookId,
-                newPage = newPage,
-                totalPages = totalPages
-            )
+            try {
+                repository.updateReadingProgress(
+                    userId = userId,
+                    bookId = bookId,
+                    newPage = newPage,
+                    totalPages = totalPages
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onMessage?.invoke("Gagal menyimpan progres baca: ${e.localizedMessage ?: "Kesalahan penyimpanan"}")
+            }
         }
     }
 }

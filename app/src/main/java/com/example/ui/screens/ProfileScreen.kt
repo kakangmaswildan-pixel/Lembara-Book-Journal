@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,27 +13,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -40,11 +40,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,12 +55,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.local.UserSession
 import com.example.data.local.entity.LocalProfile
+import com.example.ui.components.AchievementShelf
+import com.example.ui.model.LiteracyBadge
+import com.example.ui.model.LiteracyStatistics
 import com.example.ui.viewmodel.MainViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     profile: LocalProfile?,
@@ -71,40 +69,49 @@ fun ProfileScreen(
     mainViewModel: MainViewModel,
     onSaveProfile: (LocalProfile) -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    badges: List<LiteracyBadge> = emptyList(),
+    statistics: LiteracyStatistics = LiteracyStatistics()
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showEditProfileDialog by remember { mutableStateOf(false) }
 
-    var editName by remember(profile?.name) { mutableStateOf(profile?.name ?: "Pembaca Lembara") }
-    var editBio by remember(profile?.bio) { mutableStateOf(profile?.bio ?: "") }
+    var editName by remember(showEditProfileDialog, profile?.name) { mutableStateOf(profile?.name ?: "Pembaca Lembara") }
+    var editBio by remember(showEditProfileDialog, profile?.bio) { mutableStateOf(profile?.bio ?: "") }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Profil & Pengaturan", style = MaterialTheme.typography.titleMedium) },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.testTag("profile_back_button")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
-            )
-        },
+    Box(
         modifier = modifier
-    ) { innerPadding ->
+            .fillMaxSize()
+            .statusBarsPadding()
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .widthIn(max = 600.dp)
+                .align(Alignment.TopCenter)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            Spacer(modifier = Modifier.height(14.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "Profil & Pengaturan",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "Atur profil pembaca dan tampilan aplikasi sesuai seleramu",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             // Profile Card
             Card(
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 modifier = Modifier.fillMaxWidth().testTag("profile_main_card")
             ) {
@@ -150,7 +157,7 @@ fun ProfileScreen(
                                 )
                             } else {
                                 Text(
-                                    text = "Mode Tamu Lokal",
+                                    text = "Pembaca Tanpa Akun",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -173,34 +180,15 @@ fun ProfileScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Workspace UID identifier
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(Icons.Default.Security, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                            Text(
-                                text = "ID Ruang Kerja: ${session.userId?.take(18) ?: "lokal"}...",
-                                fontSize = 11.sp,
-                                fontFamily = FontFamily.Monospace,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
                 }
             }
 
-            // Local-first & Zero Cloud Data Sync Notice
+            // Royal Library Achievement Shelf ("Jejak Literasi")
+            if (badges.isNotEmpty()) {
+                AchievementShelf(badges = badges)
+            }
+
+            // Reader-friendly Privacy Notice
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
@@ -218,13 +206,13 @@ fun ProfileScreen(
                     )
                     Column {
                         Text(
-                            text = "Penyimpanan Lokal-Pertama (Room SQLite)",
+                            text = "Privasi & Penyimpanan di Perangkat",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Lembara dirancang tanpa sinkronisasi cloud atau database eksternal untuk menjamin privasi maksimal. Seluruh jurnal bacaan, buku, dan kutipan Anda tersimpan eksklusif di perangkat ini.",
+                            text = "Semua daftar buku, catatan bab, dan kutipanmu tersimpan pribadi di perangkat ini sehingga selalu bisa dibaca kapan saja, bahkan tanpa koneksi internet.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 17.sp
@@ -237,6 +225,7 @@ fun ProfileScreen(
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
@@ -280,6 +269,7 @@ fun ProfileScreen(
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
@@ -290,7 +280,7 @@ fun ProfileScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Keluar akan membersihkan sesi aktif dan mengembalikan Anda ke layar masuk. Data lokal Room tidak akan dihapus.",
+                        text = "Keluar hanya akan menutup sesimu saat ini. Daftar buku, catatan jurnal, dan kutipanmu tetap aman tersimpan.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -303,7 +293,7 @@ fun ProfileScreen(
                             contentColor = MaterialTheme.colorScheme.error
                         ),
                         shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth().height(46.dp).testTag("logout_button")
+                        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("logout_button")
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -312,7 +302,43 @@ fun ProfileScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(40.dp))
+            // Technical App Information Section (only place for technical developer terminology)
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth().testTag("profile_app_info_card")
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "Informasi Aplikasi",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = "Informasi Aplikasi",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    ProfileTechnicalInfoRow("Versi Aplikasi", "1.0 (Lembara Android)")
+                    ProfileTechnicalInfoRow("Arsitektur", "Offline-First · Kotlin MVVM")
+                    ProfileTechnicalInfoRow("Penyimpanan", "Room SQLite & Jetpack DataStore")
+                    ProfileTechnicalInfoRow("Antarmuka", "Jetpack Compose · Material Design 3")
+                    ProfileTechnicalInfoRow("Autentikasi", "Firebase Auth & Credential Manager")
+                    ProfileTechnicalInfoRow("ID Sesi / UID", session.userId ?: "-")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
@@ -320,20 +346,26 @@ fun ProfileScreen(
     if (showEditProfileDialog) {
         AlertDialog(
             onDismissRequest = { showEditProfileDialog = false },
-            title = { Text("Ubah Profil Lokal") },
+            title = { Text("Ubah Profil Pembaca") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = editName,
                         onValueChange = { editName = it },
-                        label = { Text("Nama") },
+                        label = { Text("Nama *") },
+                        isError = editName.isBlank(),
+                        supportingText = if (editName.isBlank()) {
+                            { Text("Nama tidak boleh kosong") }
+                        } else {
+                            null
+                        },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("edit_profile_name_input")
                     )
                     OutlinedTextField(
                         value = editBio,
                         onValueChange = { editBio = it },
-                        label = { Text("Deskripsi Singkat / Bio") },
+                        label = { Text("Tentang Kamu / Bio") },
                         minLines = 3,
                         modifier = Modifier.fillMaxWidth().testTag("edit_profile_bio_input")
                     )
@@ -342,13 +374,16 @@ fun ProfileScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        val current = profile ?: LocalProfile(
-                            userId = session.userId ?: "user_default",
-                            name = editName
-                        )
-                        onSaveProfile(current.copy(name = editName.trim(), bio = editBio.trim()))
-                        showEditProfileDialog = false
+                        if (editName.isNotBlank()) {
+                            val current = profile ?: LocalProfile(
+                                userId = session.userId ?: "user_default",
+                                name = editName.trim()
+                            )
+                            onSaveProfile(current.copy(name = editName.trim(), bio = editBio.trim()))
+                            showEditProfileDialog = false
+                        }
                     },
+                    enabled = editName.isNotBlank(),
                     modifier = Modifier.testTag("save_profile_button")
                 ) {
                     Text("Simpan")
@@ -368,7 +403,7 @@ fun ProfileScreen(
             onDismissRequest = { showLogoutDialog = false },
             title = { Text("Keluar dari Lembara?") },
             text = {
-                Text("Sesi akun Anda akan ditutup. Seluruh data buku dan jurnal tetap aman tersimpan di basis data Room SQLite lokal perangkat ini.")
+                Text("Sesimu saat ini akan ditutup. Seluruh daftar buku, catatan jurnal, dan kutipan tetap tersimpan aman di perangkat ini.")
             },
             confirmButton = {
                 Button(
@@ -387,6 +422,27 @@ fun ProfileScreen(
                     Text("Batal")
                 }
             }
+        )
+    }
+}
+
+@Composable
+private fun ProfileTechnicalInfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

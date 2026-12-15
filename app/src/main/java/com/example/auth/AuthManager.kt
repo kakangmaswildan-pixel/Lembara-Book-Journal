@@ -24,24 +24,44 @@ sealed class AuthResult {
 }
 
 class AuthManager(
-    private val context: Context,
-    private val firebaseAuth: FirebaseAuth = FirebaseAuth.getInstance()
+    private val context: Context
 ) {
     companion object {
         private const val TAG = "AuthManager"
     }
 
+    private val firebaseAuth: FirebaseAuth?
+        get() = try {
+            if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
+                FirebaseAuth.getInstance()
+            } else {
+                try {
+                    com.google.firebase.FirebaseApp.initializeApp(context)
+                    FirebaseAuth.getInstance()
+                } catch (e: Exception) {
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            null
+        }
+
     val currentUser: FirebaseUser?
-        get() = firebaseAuth.currentUser
+        get() = try {
+            firebaseAuth?.currentUser
+        } catch (e: Exception) {
+            null
+        }
 
     suspend fun signInWithEmail(email: String, pass: String): AuthResult {
+        val auth = firebaseAuth ?: return AuthResult.Error("Layanan masuk dengan email belum tersedia saat ini. Silakan pilih 'Lewati Autentikasi' untuk langsung membaca.")
         return try {
-            val result = firebaseAuth.signInWithEmailAndPassword(email.trim(), pass).await()
-            val user = result.user ?: throw Exception("Autentikasi gagal: Akun tidak ditemukan.")
+            val result = auth.signInWithEmailAndPassword(email.trim(), pass).await()
+            val user = result.user ?: throw Exception("Akun tidak ditemukan. Periksa kembali emailmu.")
             AuthResult.Success(
                 userId = user.uid,
                 email = user.email,
-                displayName = user.displayName ?: user.email?.substringBefore("@")
+                displayName = user.displayName ?: email.substringBefore("@")
             )
         } catch (e: Exception) {
             Log.e(TAG, "signInWithEmail failed", e)
@@ -50,8 +70,9 @@ class AuthManager(
     }
 
     suspend fun signUpWithEmail(name: String, email: String, pass: String): AuthResult {
+        val auth = firebaseAuth ?: return AuthResult.Error("Pendaftaran akun belum tersedia saat ini. Silakan pilih 'Lewati Autentikasi' untuk langsung mulai.")
         return try {
-            val result = firebaseAuth.createUserWithEmailAndPassword(email.trim(), pass).await()
+            val result = auth.createUserWithEmailAndPassword(email.trim(), pass).await()
             val user = result.user ?: throw Exception("Pendaftaran gagal.")
             
             // Set Display Name
@@ -72,8 +93,9 @@ class AuthManager(
     }
 
     suspend fun sendPasswordReset(email: String): AuthResult {
+        val auth = firebaseAuth ?: return AuthResult.Error("Layanan atur ulang kata sandi belum tersedia saat ini.")
         return try {
-            firebaseAuth.sendPasswordResetEmail(email.trim()).await()
+            auth.sendPasswordResetEmail(email.trim()).await()
             AuthResult.Success(
                 userId = "",
                 email = email.trim(),
@@ -81,13 +103,21 @@ class AuthManager(
             )
         } catch (e: Exception) {
             Log.e(TAG, "sendPasswordReset failed", e)
-            AuthResult.Error(e.localizedMessage ?: "Gagal mengirim tautan reset kata sandi.")
+            AuthResult.Error(e.localizedMessage ?: "Gagal mengirim tautan atur ulang kata sandi.")
         }
     }
 
-    suspend fun signInWithGoogle(): AuthResult {
+    suspend fun signInWithGoogle(activityContext: Context): AuthResult {
+        val auth = firebaseAuth ?: return AuthResult.Error("Layanan masuk dengan Google belum tersedia saat ini. Silakan pilih 'Lewati Autentikasi'.")
         return try {
-            val rawClientId = context.getString(R.string.default_web_client_id)
+            val rawClientId = try {
+                context.getString(R.string.default_web_client_id)
+            } catch (e: Exception) {
+                ""
+            }
+            if (rawClientId.isBlank()) {
+                return AuthResult.Error("Masuk dengan Google belum tersedia saat ini. Silakan pilih 'Lewati Autentikasi'.")
+            }
             val serverClientId = rawClientId.trim()
 
             // Generate nonce
@@ -105,10 +135,10 @@ class AuthManager(
                 .addCredentialOption(googleIdOption)
                 .build()
 
-            val credentialManager = CredentialManager.create(context)
+            val credentialManager = CredentialManager.create(activityContext)
             val result = credentialManager.getCredential(
                 request = request,
-                context = context
+                context = activityContext
             )
 
             when (val credential = result.credential) {
@@ -116,7 +146,7 @@ class AuthManager(
                     if (credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                         val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data)
                         val authCredential = GoogleAuthProvider.getCredential(googleIdToken.idToken, null)
-                        val authResult = firebaseAuth.signInWithCredential(authCredential).await()
+                        val authResult = auth.signInWithCredential(authCredential).await()
                         val user = authResult.user ?: throw Exception("Gagal memproses kredensial Google.")
                         AuthResult.Success(
                             userId = user.uid,
@@ -140,7 +170,7 @@ class AuthManager(
 
     fun signOut() {
         try {
-            firebaseAuth.signOut()
+            firebaseAuth?.signOut()
         } catch (e: Exception) {
             Log.e(TAG, "Error during signOut", e)
         }

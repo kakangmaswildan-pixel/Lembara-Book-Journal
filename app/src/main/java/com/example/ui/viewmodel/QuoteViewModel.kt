@@ -2,46 +2,51 @@ package com.example.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.data.local.entity.BookQuote
+import com.example.data.local.entity.JournalEntry
 import com.example.data.local.entity.UserBookWithBook
 import com.example.data.repository.LembaraRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
 
 data class QuoteUiState(
-    val quotes: List<BookQuote> = emptyList(),
-    val filteredQuotes: List<BookQuote> = emptyList(),
+    val quotes: List<JournalEntry> = emptyList(),
+    val filteredQuotes: List<JournalEntry> = emptyList(),
     val userBooks: List<UserBookWithBook> = emptyList(),
     val searchQuery: String = "",
     val bookFilter: String = "Semua",
+    val isGridView: Boolean = false,
     val isLoading: Boolean = false
 )
 
 class QuoteViewModel(
     private val repository: LembaraRepository,
-    private val userId: String
+    private val userId: String,
+    private val onMessage: ((String) -> Unit)? = null
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
     private val _bookFilter = MutableStateFlow("Semua")
+    private val _isGridView = MutableStateFlow(false)
 
     val uiState: StateFlow<QuoteUiState> = combine(
         repository.getQuotes(userId),
         repository.getUserBooks(userId, "Semua"),
         _searchQuery,
-        _bookFilter
-    ) { allQuotes, books, query, bookId ->
+        _bookFilter,
+        _isGridView
+    ) { allQuotes, books, query, bookId, isGrid ->
         val filtered = allQuotes.filter { q ->
             val matchBook = bookId == "Semua" || q.bookId == bookId
             val matchQuery = query.isBlank() ||
-                q.quote.contains(query, ignoreCase = true) ||
-                q.reflection.contains(query, ignoreCase = true)
+                q.quoteText.contains(query, ignoreCase = true) ||
+                q.content.contains(query, ignoreCase = true) ||
+                q.title.contains(query, ignoreCase = true)
             matchBook && matchQuery
         }
         QuoteUiState(
@@ -50,6 +55,7 @@ class QuoteViewModel(
             userBooks = books,
             searchQuery = query,
             bookFilter = bookId,
+            isGridView = isGrid,
             isLoading = false
         )
     }.stateIn(
@@ -66,26 +72,56 @@ class QuoteViewModel(
         _bookFilter.value = bookId
     }
 
-    fun addQuote(bookId: String, quote: String, page: String, reflection: String, onSuccess: () -> Unit) {
-        if (quote.isBlank() || bookId.isBlank()) return
+    fun setGridView(isGrid: Boolean) {
+        _isGridView.value = isGrid
+    }
+
+    fun addQuote(
+        bookId: String,
+        quote: String,
+        page: String,
+        reflection: String,
+        onSuccess: () -> Unit
+    ) {
+        val cleanQuote = quote.trim()
+        if (cleanQuote.isBlank() || bookId.isBlank()) return
         viewModelScope.launch {
-            val q = BookQuote(
-                id = UUID.randomUUID().toString(),
-                userId = userId,
-                bookId = bookId,
-                quote = quote.trim(),
-                page = page.trim(),
-                reflection = reflection.trim(),
-                createdAt = System.currentTimeMillis()
-            )
-            repository.saveQuote(q)
-            onSuccess()
+            try {
+                val autoTitle = if (cleanQuote.length > 48) "${cleanQuote.take(48)}..." else cleanQuote
+                val entry = JournalEntry(
+                    id = UUID.randomUUID().toString(),
+                    userId = userId,
+                    bookId = bookId,
+                    title = autoTitle,
+                    entryType = "Kutipan",
+                    page = page.trim(),
+                    quoteText = cleanQuote,
+                    content = reflection.trim().ifBlank { cleanQuote },
+                    isDraft = false,
+                    createdAt = System.currentTimeMillis(),
+                    updatedAt = System.currentTimeMillis()
+                )
+                repository.saveQuote(entry)
+                onMessage?.invoke("Kutipan berhasil disimpan")
+                onSuccess()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onMessage?.invoke("Gagal menyimpan kutipan: ${e.localizedMessage ?: "Kesalahan penyimpanan"}")
+            }
         }
     }
 
     fun deleteQuote(id: String) {
         viewModelScope.launch {
-            repository.deleteQuote(id)
+            try {
+                repository.deleteQuote(id)
+                onMessage?.invoke("Kutipan dihapus")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onMessage?.invoke("Gagal menghapus kutipan: ${e.localizedMessage ?: "Kesalahan penyimpanan"}")
+            }
         }
     }
 }

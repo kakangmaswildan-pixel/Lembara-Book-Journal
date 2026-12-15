@@ -66,3 +66,19 @@ val CoverAmberAccent = Color(0xFFEAD7B7)
 
 val CoverCharcoalBg = Color(0xFF322F2B)
 val CoverCharcoalAccent = Color(0xFFC9B396)
+
+// Royal Library Gamification Palette
+val RoyalBurgundy = Color(0xFF713C43)
+val RoyalBurgundyDark = Color(0xFF49282E)
+
+val RoyalGold = Color(0xFFC6A15B)
+val RoyalGoldLight = Color(0xFFE9D49A)
+
+val RoyalIvory = Color(0xFFF4EBDD)
+val RoyalParchment = Color(0xFFE8D8BD)
+
+val RoyalInk = Color(0xFF392D2A)
+val RoyalMuted = Color(0xFF9A8874)
+
+val RoyalLocked = Color(0xFFB7AA98)
+

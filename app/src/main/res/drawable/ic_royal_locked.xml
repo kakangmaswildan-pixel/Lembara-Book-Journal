@@ -1,0 +1,35 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Small Crown Ornament Above Lock -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M18,11 L17,6 L21,8.5 L24,5 L27,8.5 L31,6 L30,11 Z"
+        android:strokeWidth="1.5"
+        android:strokeLineJoin="round"
+        android:strokeColor="#9A8874" />
+
+    <!-- Classic Padlock Shackle -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M17,22 L17,18 A7,7 0,0 1,31 18 L31,22"
+        android:strokeWidth="2.0"
+        android:strokeLineCap="round"
+        android:strokeColor="#9A8874" />
+
+    <!-- Classic Padlock Body Outline -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M13,22 L35,22 Q37,22 37,24 L37,39 Q37,42 34,42 L14,42 Q11,42 11,39 L11,24 Q11,22 13,22 Z"
+        android:strokeWidth="2.0"
+        android:strokeLineJoin="round"
+        android:strokeColor="#9A8874" />
+
+    <!-- Keyhole Detail -->
+    <path
+        android:fillColor="#9A8874"
+        android:pathData="M24,28 A2.5,2.5 0,1 1,23.99 28 M22.8,31.5 L25.2,31.5 L25.8,36.5 L22.2,36.5 Z" />
+</vector>

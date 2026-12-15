@@ -73,7 +73,8 @@ fun BookCoverView(
     author: String,
     coverTheme: String = "terracotta",
     size: CoverSize = CoverSize.MEDIUM,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    readStatus: String? = null
 ) {
     val palette = getCoverPalette(coverTheme)
 
@@ -144,6 +145,20 @@ fun BookCoverView(
                     )
                 )
         )
+
+        if (readStatus.equals("Selesai", ignoreCase = true) && size != CoverSize.SMALL) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+            ) {
+                RoyalIcon(
+                    icon = RoyalAssets.CROWN,
+                    description = "Buku Selesai",
+                    size = if (size == CoverSize.LARGE) 18.dp else 13.dp
+                )
+            }
+        }
 
         // Book Content
         Column(

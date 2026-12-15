@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -21,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
@@ -53,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
@@ -71,10 +75,16 @@ import com.example.ui.viewmodel.AuthViewModel
 fun AuthScreen(
     viewModel: AuthViewModel,
     onAuthenticated: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBackToWelcome: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
+
+    if (onBackToWelcome != null) {
+        BackHandler(onBack = onBackToWelcome)
+    }
 
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -82,6 +92,8 @@ fun AuthScreen(
     var confirmPassword by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var resetEmail by remember { mutableStateOf("") }
+    var showGuestNameDialog by remember { mutableStateOf(false) }
+    var guestNameInput by remember { mutableStateOf("") }
 
     val scrollState = rememberScrollState()
 
@@ -89,12 +101,27 @@ fun AuthScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
             .imePadding()
             .verticalScroll(scrollState)
-            .padding(horizontal = 24.dp, vertical = 32.dp),
+            .padding(horizontal = 24.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(20.dp))
+        if (onBackToWelcome != null) {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                IconButton(
+                    onClick = onBackToWelcome,
+                    modifier = Modifier.testTag("auth_back_to_welcome_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Kembali ke Selamat Datang"
+                    )
+                }
+            }
+        } else {
+            Spacer(modifier = Modifier.height(20.dp))
+        }
 
         // App Emblem
         Box(
@@ -213,7 +240,7 @@ fun AuthScreen(
         // Google Sign-In Button
         Button(
             onClick = {
-                viewModel.signInWithGoogle(onAuthenticated)
+                viewModel.signInWithGoogle(context, onAuthenticated)
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -224,7 +251,7 @@ fun AuthScreen(
                 contentColor = MaterialTheme.colorScheme.onSurface
             ),
             shape = RoundedCornerShape(14.dp),
-            border = ButtonDefaults.outlinedButtonBorder
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -447,10 +474,11 @@ fun AuthScreen(
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        // Offline / Guest Mode Button
+        // Skip Authentication Button (opens user name popup dialog)
         OutlinedButton(
             onClick = {
-                viewModel.continueAsOfflineGuest(onAuthenticated)
+                guestNameInput = ""
+                showGuestNameDialog = true
             },
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier
@@ -459,7 +487,7 @@ fun AuthScreen(
                 .testTag("guest_mode_button")
         ) {
             Text(
-                text = "Gunakan Mode Offline (Lokal)",
+                text = "Lewati Autentikasi",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -467,7 +495,7 @@ fun AuthScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Local-first security & privacy card
+        // Reader-friendly privacy card
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -487,14 +515,14 @@ fun AuthScreen(
                 )
                 Column {
                     Text(
-                        text = "Arsitektur Lokal & Privat",
+                        text = "Catatan Pribadimu Tetap Terjaga",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Firebase Auth hanya bertindak sebagai penyedia identitas. Seluruh buku, jurnal, dan kutipan Anda tersimpan aman secara lokal di database Room SQLite perangkat ini.",
+                        text = "Akun hanya digunakan untuk mengenalimu. Semua daftar buku, catatan bacaan, dan kutipanmu tersimpan rapi dan pribadi di perangkat ini.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 16.sp
@@ -504,20 +532,75 @@ fun AuthScreen(
         }
     }
 
+    // Guest Name Input Dialog ("Lewati Autentikasi")
+    if (showGuestNameDialog) {
+        AlertDialog(
+            onDismissRequest = { showGuestNameDialog = false },
+            modifier = Modifier.testTag("guest_name_dialog"),
+            title = {
+                Text(
+                    text = "Kenalan Dulu, Yuk",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontFamily = FontFamily.Serif
+                )
+            },
+            text = {
+                Column {
+                    Text(
+                        text = "Masukkan nama panggilanmu agar Lembara bisa menyapa dan menyiapkan rak bacaanmu.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    OutlinedTextField(
+                        value = guestNameInput,
+                        onValueChange = { guestNameInput = it },
+                        label = { Text("Nama Pembaca *") },
+                        placeholder = { Text("mis. Raka, Nadia...") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("guest_name_input")
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (guestNameInput.isNotBlank()) {
+                            showGuestNameDialog = false
+                            viewModel.continueWithoutAuth(guestNameInput, onAuthenticated)
+                        }
+                    },
+                    enabled = guestNameInput.isNotBlank(),
+                    modifier = Modifier.testTag("confirm_guest_name_button")
+                ) {
+                    Text("Mulai Membaca")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showGuestNameDialog = false }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
     // Password Reset Dialog
     if (uiState.isPasswordResetMode) {
         AlertDialog(
             onDismissRequest = { viewModel.setPasswordResetMode(false) },
             title = {
                 Text(
-                    text = "Reset Kata Sandi",
+                    text = "Atur Ulang Kata Sandi",
                     style = MaterialTheme.typography.titleLarge
                 )
             },
             text = {
                 Column {
                     Text(
-                        text = "Masukkan email akun Anda. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi melalui Firebase Authentication.",
+                        text = "Masukkan alamat emailmu. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
