@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Lembara.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/spacing_sm"
+    android:clickable="true"
+    android:focusable="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/spacing_md">
+
+        <ImageView
+            android:id="@+id/iv_achievement_icon"
+            android:layout_width="@dimen/icon_lg"
+            android:layout_height="@dimen/icon_lg"
+            android:contentDescription="@string/cd_achievement_badge"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:src="@drawable/ic_royal_crown" />
+
+        <TextView
+            android:id="@+id/tv_achievement_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_status_pill"
+            android:paddingHorizontal="@dimen/spacing_sm"
+            android:paddingVertical="3dp"
+            android:textAppearance="@style/TextAppearance.Lembara.Caption"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Terbuka" />
+
+        <TextView
+            android:id="@+id/tv_achievement_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_md"
+            android:layout_marginEnd="@dimen/spacing_sm"
+            android:textAppearance="@style/TextAppearance.Lembara.TitleSerif"
+            android:textSize="@dimen/text_title_md"
+            app:layout_constraintEnd_toStartOf="@id/tv_achievement_status"
+            app:layout_constraintStart_toEndOf="@id/iv_achievement_icon"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Lembar Pertama" />
+
+        <TextView
+            android:id="@+id/tv_achievement_royal_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_md"
+            android:textAppearance="@style/TextAppearance.Lembara.Caption"
+            android:textColor="@color/lembara_gold"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/iv_achievement_icon"
+            app:layout_constraintTop_toBottomOf="@id/tv_achievement_title"
+            tools:text="The Royal Scribe" />
+
+        <TextView
+            android:id="@+id/tv_achievement_description"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_md"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:textAppearance="@style/TextAppearance.Lembara.Caption"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/iv_achievement_icon"
+            app:layout_constraintTop_toBottomOf="@id/tv_achievement_royal_title"
+            tools:text="Catat minimal 1 sesi membaca pada buku koleksimu." />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress_achievement"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_md"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:max="100"
+            app:indicatorColor="@color/lembara_olive"
+            app:layout_constraintEnd_toStartOf="@id/tv_achievement_progress"
+            app:layout_constraintStart_toEndOf="@id/iv_achievement_icon"
+            app:layout_constraintTop_toBottomOf="@id/tv_achievement_description"
+            app:trackColor="@color/lembara_cream_variant"
+            app:trackCornerRadius="4dp"
+            app:trackThickness="6dp" />
+
+        <TextView
+            android:id="@+id/tv_achievement_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_sm"
+            android:textAppearance="@style/TextAppearance.Lembara.Caption"
+            app:layout_constraintBottom_toBottomOf="@id/progress_achievement"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/progress_achievement"
+            tools:text="1/1 sesi" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing Scale -->
+    <dimen name="spacing_xs">4dp</dimen>
+    <dimen name="spacing_sm">8dp</dimen>
+    <dimen name="spacing_md">16dp</dimen>
+    <dimen name="spacing_lg">24dp</dimen>
+    <dimen name="spacing_xl">32dp</dimen>
+
+    <!-- Corner Radii -->
+    <dimen name="radius_sm">8dp</dimen>
+    <dimen name="radius_md">14dp</dimen>
+    <dimen name="radius_lg">20dp</dimen>
+
+    <!-- Borders & Elevations -->
+    <dimen name="stroke_subtle">1dp</dimen>
+    <dimen name="elevation_card">0dp</dimen>
+    <dimen name="elevation_fab">4dp</dimen>
+
+    <!-- Component Sizes -->
+    <dimen name="min_touch_target">48dp</dimen>
+    <dimen name="icon_sm">18dp</dimen>
+    <dimen name="icon_md">24dp</dimen>
+    <dimen name="icon_lg">40dp</dimen>
+    <dimen name="book_cover_thumb_width">64dp</dimen>
+    <dimen name="book_cover_thumb_height">92dp</dimen>
+
+    <!-- Typography Sizes -->
+    <dimen name="text_headline_lg">26sp</dimen>
+    <dimen name="text_headline_md">22sp</dimen>
+    <dimen name="text_title_lg">18sp</dimen>
+    <dimen name="text_title_md">16sp</dimen>
+    <dimen name="text_body_md">14sp</dimen>
+    <dimen name="text_body_sm">12sp</dimen>
+</resources>

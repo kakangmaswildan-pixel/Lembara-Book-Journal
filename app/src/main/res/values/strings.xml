@@ -1,9 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lembara</string>
-    <string name="default_web_client_id" translatable="false">635633803939-q86lv9o8r0qam3n2qiggq1g33hk8s7o7.apps.googleusercontent.com</string>
-    <string name="welcome_title">Catat &amp; Pantau Bacaan</string>
-    <string name="welcome_subtitle">Atur rak bukumu dan pantau setiap halaman yang selesai dibaca dengan tenang.</string>
-    <string name="welcome_cta_start">Mulai</string>
-    <string name="welcome_cta_next">Lanjut</string>
-    <string name="welcome_cta_skip">Lewati</string>
+
+    <!-- Primary Bottom Navigation (Max 4 destinations) -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_collection">Koleksi</string>
+    <string name="nav_journal">Jurnal</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Secondary Navigation Labels -->
+    <string name="title_book_detail">Detail Buku</string>
+    <string name="title_add_book">Tambah Buku</string>
+    <string name="title_edit_book">Ubah Buku</string>
+    <string name="title_journal_editor">Tulis Jurnal</string>
+    <string name="title_edit_journal">Ubah Jurnal</string>
+    <string name="title_journal_detail">Detail Jurnal</string>
+    <string name="title_reading_calendar">Kalender Membaca</string>
+
+    <!-- Quick Action / FAB -->
+    <string name="cd_quick_add_fab">Tambah buku atau catatan bacaan</string>
+    <string name="cd_open_calendar">Buka kalender membaca</string>
+    <string name="cd_book_cover">Sampul buku</string>
+    <string name="cd_favorite_toggle">Tandai jurnal favorit</string>
+    <string name="cd_achievement_badge">Lencana pencapaian membaca</string>
+
+    <!-- Authentication -->
+    <string name="auth_brand_tagline">Setiap buku punya ruang ceritanya sendiri.</string>
+    <string name="auth_login_title">Masuk atau Daftar</string>
+    <string name="auth_login_subtitle">Gunakan akun Google untuk mendaftar otomatis atau masuk ke perpustakaan pribadimu. Sesi tersimpan aman agar data setiap pengguna terpisah.</string>
+    <string name="auth_action_google_sign_in">Masuk dengan Google</string>
+    <string name="auth_checking_session">Memeriksa sesi tersimpan…</string>
+    <string name="auth_action_logout">Keluar dari Akun</string>
+    <string name="auth_logout_confirm_title">Keluar dari Lembara?</string>
+    <string name="auth_logout_confirm_message">Kamu akan kembali ke layar masuk. Data bacaanmu tetap tersimpan untuk akunmu saat masuk kembali.</string>
+    <string name="auth_firebase_missing_title">Konfigurasi Firebase Belum Aktif</string>
+    <string name="auth_firebase_missing_body">Untuk mengaktifkan autentikasi akun Firebase, pastikan file app/google-services.json tersedia dan Google Sign-In aktif.</string>
+    <string name="cd_lembara_emblem">Lambang Perpustakaan Lembara</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">Ringkasan bacaan, progres, dan refleksi terbarumu.</string>
+    <string name="home_quick_actions">Aksi Cepat</string>
+    <string name="home_action_add_book">Tambah Buku</string>
+    <string name="home_action_write_journal">Tulis Jurnal</string>
+    <string name="home_action_calendar">Kalender</string>
+    <string name="home_section_stats">Ringkasan Perpustakaan</string>
+    <string name="home_section_currently_reading">Sedang Dibaca</string>
+    <string name="home_section_recent_journals">Jurnal Terbaru</string>
+    <string name="home_section_achievements">Pencapaian Kerajaan</string>
+    <string name="home_empty_reading">Belum ada buku yang sedang dibaca. Pilih atau tambahkan buku dari Koleksi.</string>
+    <string name="home_empty_journals">Belum ada catatan jurnal. Mulailah menulis refleksi atau kutipan pertamamu.</string>
+    <string name="home_stat_books">Total Buku</string>
+    <string name="home_stat_completed">Selesai</string>
+    <string name="home_stat_pages">Hal. Dibaca</string>
+    <string name="home_stat_journals">Entri Jurnal</string>
+    <string name="home_streak_format">%1$d hari beruntun</string>
+    <string name="home_streak_read_today">Tercatat hari ini</string>
+    <string name="home_streak_keep_going">Baca hari ini untuk menjaga ritme</string>
+    <string name="home_level_points_format">%1$d poin literasi • Menuju %2$s (%3$d)</string>
+    <string name="home_level_max_format">%1$d poin literasi • Peringkat Tertinggi</string>
+
+    <!-- Collection & Book Form -->
+    <string name="collection_subtitle">Kelola rak buku pribadimu dan pantau progres halaman.</string>
+    <string name="collection_search_hint">Cari judul, penulis, atau penerbit…</string>
+    <string name="collection_filter_all">Semua</string>
+    <string name="collection_empty_title">Rak Bukumu Masih Kosong</string>
+    <string name="collection_empty_subtitle">Tambahkan buku pertama untuk mulai mencatat perjalanan membacamu.</string>
+    <string name="collection_no_results_title">Buku Tidak Ditemukan</string>
+    <string name="collection_no_results_subtitle">Tidak ada buku yang cocok dengan kata kunci atau filter status saat ini.</string>
+    <string name="book_progress_format">Hal. %1$d / %2$d (%3$d%%)</string>
+    <string name="book_label_title">Judul Buku *</string>
+    <string name="book_label_author">Penulis *</string>
+    <string name="book_label_publisher">Penerbit</string>
+    <string name="book_label_total_pages">Total Halaman *</string>
+    <string name="book_label_current_page">Halaman Saat Ini</string>
+    <string name="book_label_status">Status Baca</string>
+    <string name="book_label_description">Sinopsis / Catatan Singkat</string>
+    <string name="book_action_pick_cover">Pilih Gambar Sampul</string>
+    <string name="book_action_clear_cover">Hapus Sampul</string>
+    <string name="book_saved_message">Buku berhasil disimpan ke koleksi.</string>
+
+    <!-- Book Detail -->
+    <string name="book_detail_action_log_progress">Catat Progres</string>
+    <string name="book_detail_action_write_journal">Tulis Jurnal</string>
+    <string name="book_detail_related_journals">Catatan Jurnal Terkait</string>
+    <string name="book_detail_session_history">Riwayat Sesi Membaca</string>
+    <string name="book_detail_no_journals">Belum ada catatan jurnal untuk buku ini.</string>
+    <string name="book_detail_no_sessions">Belum ada sesi membaca yang tercatat untuk buku ini.</string>
+    <string name="book_detail_delete_title">Hapus Buku?</string>
+    <string name="book_detail_delete_message">Buku dan riwayat sesinya akan dihapus. Catatan jurnal yang sudah dibuat tetap disimpan.</string>
+    <string name="book_detail_progress_dialog_title">Catat Progres &amp; Sesi Baca</string>
+    <string name="book_detail_duration_label">Durasi Membaca (menit)</string>
+    <string name="book_detail_session_format">%1$d halaman dibaca • %2$d menit</string>
+
+    <!-- Journal & Calendar -->
+    <string name="journal_subtitle">Kumpulan refleksi, catatan buku, dan kutipan berkesan.</string>
+    <string name="journal_search_hint">Cari judul, isi catatan, atau kutipan…</string>
+    <string name="journal_filter_all">Semua</string>
+    <string name="journal_filter_favorites">Favorit</string>
+    <string name="journal_action_calendar">Kalender</string>
+    <string name="journal_empty_title">Belum Ada Catatan Jurnal</string>
+    <string name="journal_empty_subtitle">Tuliskan pemikiran atau kutipan favorit dari buku yang sedang kamu baca.</string>
+    <string name="journal_no_results_title">Catatan Tidak Ditemukan</string>
+    <string name="journal_no_results_subtitle">Coba ubah kata kunci pencarian atau filter jenis catatan.</string>
+    <string name="journal_label_book">Buku Terkait (Opsional)</string>
+    <string name="journal_no_book_option">Tanpa Buku Terkait</string>
+    <string name="journal_label_type">Jenis Entri</string>
+    <string name="journal_label_title">Judul Catatan</string>
+    <string name="journal_label_chapter">Bab (Opsional)</string>
+    <string name="journal_label_page">Halaman (Opsional)</string>
+    <string name="journal_label_quote">Teks Kutipan</string>
+    <string name="journal_label_content">Isi Refleksi / Catatan</string>
+    <string name="journal_label_date">Tanggal Jurnal</string>
+    <string name="journal_label_favorite">Tandai sebagai favorit</string>
+    <string name="journal_delete_title">Hapus Catatan Jurnal?</string>
+    <string name="journal_delete_message">Catatan ini akan dihapus secara permanen dari perangkat.</string>
+    <string name="journal_saved_message">Catatan jurnal berhasil disimpan.</string>
+    <string name="calendar_subtitle">Pilih tanggal untuk meninjau sesi membaca dan catatan jurnalmu.</string>
+    <string name="calendar_action_today">Hari Ini</string>
+    <string name="calendar_sessions_header">Sesi Membaca</string>
+    <string name="calendar_journals_header">Catatan Jurnal</string>
+    <string name="calendar_empty_day">Belum ada aktivitas membaca tercatat pada tanggal ini.</string>
+
+    <!-- Profile & Achievements -->
+    <string name="profile_subtitle">Profil pembaca, statistik literasi, dan pengingat membaca.</string>
+    <string name="profile_default_reader">Pembaca Lembara</string>
+    <string name="profile_action_edit_name">Ubah Nama</string>
+    <string name="profile_action_change_photo">Ubah Foto</string>
+    <string name="profile_edit_name_title">Ubah Nama Tampilan</string>
+    <string name="profile_section_stats">Statistik Membaca</string>
+    <string name="profile_section_achievements">Pencapaian Perpustakaan Kerajaan</string>
+    <string name="profile_section_settings">Pengaturan Aplikasi</string>
+    <string name="profile_theme_label">Tema Tampilan</string>
+    <string name="profile_theme_system">Sistem</string>
+    <string name="profile_theme_light">Terang</string>
+    <string name="profile_theme_dark">Gelap</string>
+    <string name="profile_notifications_title">Pengingat Membaca</string>
+    <string name="profile_notifications_status_off">Nonaktif — penjadwalan pengingat akan aktif di pembaruan pengingat</string>
+    <string name="profile_notifications_status_on">Pengingat diaktifkan</string>
+    <string name="achievement_unlocked">Terbuka</string>
+    <string name="achievement_locked">Terkunci</string>
+
+    <!-- Reading Statuses -->
+    <string name="status_want_to_read">Ingin Dibaca</string>
+    <string name="status_currently_reading">Sedang Dibaca</string>
+    <string name="status_completed">Selesai</string>
+    <string name="status_paused">Dijeda</string>
+
+    <!-- Journal Entry Types -->
+    <string name="entry_type_reflection">Refleksi</string>
+    <string name="entry_type_book_notes">Catatan Buku</string>
+    <string name="entry_type_favorite_quote">Kutipan Favorit</string>
+    <string name="entry_type_reading_summary">Ringkasan Bacaan</string>
+
+    <!-- Common Actions & States -->
+    <string name="action_save">Simpan</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_edit">Ubah</string>
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_close">Tutup</string>
+    <string name="error_generic">Terjadi kesalahan memuat data.</string>
+
+    <!-- Supplementary Feature Strings -->
+    <string name="home_greeting_format">%1$s, %2$s</string>
+    <string name="home_level_tier_format">Peringkat %1$d • %2$s</string>
+    <string name="home_streak_longest_format">Rekor terpanjang: %1$d hari</string>
+    <string name="book_detail_publisher_format">Penerbit: %1$s</string>
+    <string name="book_detail_no_publisher">Penerbit belum dicatat</string>
+    <string name="book_detail_no_description">Belum ada sinopsis atau catatan untuk buku ini.</string>
+    <string name="book_detail_status_label">Status Baca</string>
+    <string name="book_detail_progress_current_hint">Halaman terakhir dibaca (maks. %1$d)</string>
+    <string name="book_detail_progress_invalid_page">Nomor halaman harus antara 0 dan %1$d.</string>
+    <string name="book_detail_progress_invalid_duration">Durasi membaca minimal 1 menit.</string>
+    <string name="book_detail_progress_saved">Progres dan sesi membaca berhasil dicatat.</string>
+    <string name="book_detail_deleted">Buku dihapus dari koleksi.</string>
+    <string name="journal_deleted">Catatan jurnal berhasil dihapus.</string>
+    <string name="journal_detail_page_only_format">Hal. %1$d</string>
+    <string name="journal_detail_no_book">Catatan Umum</string>
+    <string name="profile_edit_name_hint">Nama Tampilan</string>
+    <string name="profile_name_empty_error">Nama tampilan tidak boleh kosong.</string>
+    <string name="profile_name_updated">Nama profil berhasil diperbarui.</string>
+    <string name="profile_photo_updated">Foto profil berhasil diperbarui.</string>
+    <string name="profile_stat_sessions">Sesi Baca</string>
+    <string name="profile_stat_longest_streak">Rekor Beruntun</string>
+    <string name="profile_stat_level">Peringkat</string>
+    <string name="calendar_selected_date_format">Aktivitas • %1$s</string>
+    <string name="cd_user_avatar">Foto profil pembaca</string>
+
+    <!-- Reading Reminders & Notifications -->
+    <string name="reminder_channel_name">Pengingat Membaca</string>
+    <string name="reminder_channel_description">Notifikasi harian untuk membantu menjaga kebiasaan membaca di Lembara.</string>
+    <string name="reminder_notif_title">Waktunya Membaca di Lembara</string>
+    <string name="reminder_notif_body">Luangkan beberapa menit untuk membuka bukumu dan mencatat progres hari ini.</string>
+    <string name="reminder_switch_label">Aktifkan pengingat membaca</string>
+    <string name="reminder_add_action">Tambah Jadwal Pengingat</string>
+    <string name="reminder_empty_hint">Belum ada jadwal pengingat. Tambahkan jadwal untuk pengingat membaca rutin.</string>
+    <string name="reminder_dialog_add_title">Tambah Pengingat Membaca</string>
+    <string name="reminder_dialog_edit_title">Ubah Pengingat Membaca</string>
+    <string name="reminder_dialog_time_label">Waktu Pengingat</string>
+    <string name="reminder_dialog_days_label">Ulangi Pada Hari</string>
+    <string name="reminder_dialog_days_error">Pilih minimal satu hari pengulangan.</string>
+    <string name="reminder_saved_message">Jadwal pengingat membaca disimpan.</string>
+    <string name="reminder_deleted_message">Jadwal pengingat dihapus.</string>
+    <string name="reminder_permission_denied">Izin notifikasi diperlukan agar pengingat membaca dapat tampil.</string>
+    <string name="reminder_permission_rationale_title">Izinkan Notifikasi Pengingat</string>
+    <string name="reminder_permission_rationale_message">Lembara memerlukan izin notifikasi untuk mengirimkan pengingat jadwal membaca sesuai jam yang kamu pilih.</string>
+    <string name="reminder_permission_grant">Izinkan</string>
+    <string name="cd_delete_reminder">Hapus pengingat</string>
+    <string name="weekday_mon">Sen</string>
+    <string name="weekday_tue">Sel</string>
+    <string name="weekday_wed">Rab</string>
+    <string name="weekday_thu">Kam</string>
+    <string name="weekday_fri">Jum</string>
+    <string name="weekday_sat">Sab</string>
+    <string name="weekday_sun">Min</string>
 </resources>

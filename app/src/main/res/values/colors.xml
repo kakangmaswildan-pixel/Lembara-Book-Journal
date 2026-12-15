@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Lembara Visual Identity Palette -->
+    <color name="lembara_cream">#F7F1E5</color>
+    <color name="lembara_cream_surface">#FCF9F2</color>
+    <color name="lembara_cream_variant">#EDE5D5</color>
+    <color name="lembara_sage">#A6AD8B</color>
+    <color name="lembara_sage_soft">#DCE0CE</color>
+    <color name="lembara_olive">#46543A</color>
+    <color name="lembara_olive_dark">#323D29</color>
+    <color name="lembara_dark_ink">#293326</color>
+    <color name="lembara_muted_ink">#5E6758</color>
+    <color name="lembara_outline">#D8D0C0</color>
+    <color name="lembara_gold">#B89242</color>
+    <color name="lembara_gold_soft">#EFE4C8</color>
+    <color name="lembara_error">#A8383B</color>
+    <color name="lembara_error_soft">#F7E2E2</color>
+    <color name="lembara_success">#466B4F</color>
+    <color name="lembara_success_soft">#E1EDE4</color>
+    <color name="lembara_on_primary">#FCF9F2</color>
+    <color name="lembara_on_secondary">#293326</color>
+    <color name="lembara_nav_indicator">#DCE0CE</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

@@ -1,5 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Theme.Lembara" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/lembara_olive</item>
+        <item name="colorOnPrimary">@color/lembara_on_primary</item>
+        <item name="colorPrimaryContainer">@color/lembara_sage_soft</item>
+        <item name="colorOnPrimaryContainer">@color/lembara_dark_ink</item>
 
-    <style name="Theme.Lembara" parent="android:Theme.DeviceDefault.NoActionBar" />
+        <item name="colorSecondary">@color/lembara_sage</item>
+        <item name="colorOnSecondary">@color/lembara_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/lembara_cream_variant</item>
+        <item name="colorOnSecondaryContainer">@color/lembara_dark_ink</item>
+
+        <item name="colorTertiary">@color/lembara_gold</item>
+        <item name="colorError">@color/lembara_error</item>
+
+        <item name="android:colorBackground">@color/lembara_cream</item>
+        <item name="colorSurface">@color/lembara_cream_surface</item>
+        <item name="colorSurfaceVariant">@color/lembara_cream_variant</item>
+        <item name="colorOnBackground">@color/lembara_dark_ink</item>
+        <item name="colorOnSurface">@color/lembara_dark_ink</item>
+        <item name="colorOnSurfaceVariant">@color/lembara_muted_ink</item>
+        <item name="colorOutline">@color/lembara_outline</item>
+
+        <item name="android:statusBarColor">@color/lembara_cream</item>
+        <item name="android:navigationBarColor">@color/lembara_cream_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="materialCardViewStyle">@style/Widget.Lembara.Card</item>
+        <item name="textInputStyle">@style/Widget.Lembara.TextInputLayout</item>
+    </style>
 </resources>

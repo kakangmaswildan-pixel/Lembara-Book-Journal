@@ -4,23 +4,40 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.example.data.local.entity.ReadingSession
+import androidx.room.Transaction
+import com.example.data.local.entity.ReadingSessionEntity
+import com.example.data.local.entity.ReadingSessionWithBook
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ReadingSessionDao {
-    @Query("SELECT * FROM reading_sessions WHERE userId = :userId ORDER BY sessionDate DESC")
-    fun getSessionsForUser(userId: String): Flow<List<ReadingSession>>
 
-    @Query("SELECT * FROM reading_sessions WHERE userId = :userId AND bookId = :bookId ORDER BY sessionDate DESC")
-    fun getSessionsForBook(userId: String, bookId: String): Flow<List<ReadingSession>>
+    @Transaction
+    @Query("SELECT * FROM reading_sessions WHERE user_id = :userId ORDER BY session_date DESC, end_time DESC")
+    fun observeSessionsWithBook(userId: String): Flow<List<ReadingSessionWithBook>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSession(session: ReadingSession)
+    @Query("SELECT * FROM reading_sessions WHERE user_id = :userId AND book_id = :bookId ORDER BY session_date DESC, end_time DESC")
+    fun observeSessionsForBook(userId: String, bookId: Long): Flow<List<ReadingSessionEntity>>
 
-    @Query("UPDATE reading_sessions SET bookId = :newBookId WHERE bookId = :oldBookId")
-    suspend fun repointBookId(oldBookId: String, newBookId: String)
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM reading_sessions
+        WHERE user_id = :userId
+          AND session_date >= :dayStartMillis
+          AND session_date < :dayEndMillis
+        ORDER BY start_time DESC
+        """
+    )
+    fun observeSessionsByDateRange(
+        userId: String,
+        dayStartMillis: Long,
+        dayEndMillis: Long
+    ): Flow<List<ReadingSessionWithBook>>
 
-    @Query("DELETE FROM reading_sessions WHERE id = :id")
-    suspend fun deleteSession(id: String)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertSession(session: ReadingSessionEntity): Long
+
+    @Query("DELETE FROM reading_sessions WHERE id = :sessionId AND user_id = :userId")
+    suspend fun deleteSessionById(sessionId: Long, userId: String)
 }

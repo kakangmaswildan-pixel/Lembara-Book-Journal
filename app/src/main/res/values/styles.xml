@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editorial Serif Typography -->
+    <style name="TextAppearance.Lembara.HeadlineLarge" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+        <item name="android:textSize">@dimen/text_headline_lg</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/lembara_dark_ink</item>
+    </style>
+
+    <style name="TextAppearance.Lembara.HeadlineMedium" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+        <item name="android:textSize">@dimen/text_headline_md</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/lembara_dark_ink</item>
+    </style>
+
+    <style name="TextAppearance.Lembara.TitleSerif" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+        <item name="android:textSize">@dimen/text_title_lg</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/lembara_dark_ink</item>
+    </style>
+
+    <style name="TextAppearance.Lembara.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/text_body_md</item>
+        <item name="android:textColor">@color/lembara_dark_ink</item>
+    </style>
+
+    <style name="TextAppearance.Lembara.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/text_body_sm</item>
+        <item name="android:textColor">@color/lembara_muted_ink</item>
+    </style>
+
+    <!-- Soft Outlined Journal Card -->
+    <style name="Widget.Lembara.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/lembara_cream_surface</item>
+        <item name="strokeColor">@color/lembara_outline</item>
+        <item name="strokeWidth">@dimen/stroke_subtle</item>
+        <item name="cardCornerRadius">@dimen/radius_md</item>
+        <item name="cardElevation">@dimen/elevation_card</item>
+    </style>
+
+    <!-- Primary & Outlined Buttons -->
+    <style name="Widget.Lembara.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/lembara_olive</item>
+        <item name="android:textColor">@color/lembara_on_primary</item>
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+    </style>
+
+    <style name="Widget.Lembara.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/lembara_olive</item>
+        <item name="android:textColor">@color/lembara_olive</item>
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+    </style>
+
+    <!-- TextInputLayout -->
+    <style name="Widget.Lembara.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/lembara_cream_surface</item>
+        <item name="boxStrokeColor">@color/lembara_olive</item>
+        <item name="boxCornerRadiusTopStart">@dimen/radius_md</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_md</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_md</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_md</item>
+    </style>
+
+    <!-- Bottom Navigation -->
+    <style name="Widget.Lembara.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/lembara_cream_surface</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.Lembara.BottomNavIndicator</item>
+        <item name="itemIconTint">@color/lembara_olive</item>
+        <item name="itemTextColor">@color/lembara_dark_ink</item>
+    </style>
+
+    <style name="Widget.Lembara.BottomNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/lembara_nav_indicator</item>
+    </style>
+</resources>

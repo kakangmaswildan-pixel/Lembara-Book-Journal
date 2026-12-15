@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lembara Dark Mode Palette (Calm Evening Ink & Sage) -->
+    <color name="lembara_cream">#1A1F18</color>
+    <color name="lembara_cream_surface">#232920</color>
+    <color name="lembara_cream_variant">#2D3429</color>
+    <color name="lembara_sage">#8F9A74</color>
+    <color name="lembara_sage_soft">#333B2E</color>
+    <color name="lembara_olive">#A6AD8B</color>
+    <color name="lembara_olive_dark">#C4CBAE</color>
+    <color name="lembara_dark_ink">#EFE9DC</color>
+    <color name="lembara_muted_ink">#B5BCA9</color>
+    <color name="lembara_outline">#3D4637</color>
+    <color name="lembara_gold">#D4AF5A</color>
+    <color name="lembara_gold_soft">#3C3420</color>
+    <color name="lembara_error">#E07A7C</color>
+    <color name="lembara_error_soft">#3E2425</color>
+    <color name="lembara_success">#7EB089</color>
+    <color name="lembara_success_soft">#223527</color>
+    <color name="lembara_on_primary">#1A1F18</color>
+    <color name="lembara_on_secondary">#EFE9DC</color>
+    <color name="lembara_nav_indicator">#384232</color>
+</resources>

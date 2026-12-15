@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/lembara_cream"
+    android:clipToPadding="false"
+    android:paddingBottom="@dimen/spacing_xl">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_md">
+
+        <ProgressBar
+            android:id="@+id/progress_journal_detail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_journal_detail_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Lembara.Body"
+            android:textColor="@color/lembara_error"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/layout_journal_detail_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Lembara.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_md">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_journal_detail_type"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_status_pill"
+                            android:paddingHorizontal="@dimen/spacing_sm"
+                            android:paddingVertical="4dp"
+                            android:textAppearance="@style/TextAppearance.Lembara.Caption"
+                            android:textColor="@color/lembara_olive"
+                            android:textStyle="bold"
+                            tools:text="Kutipan Favorit" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <ImageButton
+                            android:id="@+id/btn_journal_detail_favorite"
+                            android:layout_width="@dimen/min_touch_target"
+                            android:layout_height="@dimen/min_touch_target"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_favorite_toggle"
+                            android:src="@drawable/ic_star_outline_24" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_journal_detail_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_sm"
+                        android:textAppearance="@style/TextAppearance.Lembara.HeadlineMedium"
+                        tools:text="Makna Keberanian" />
+
+                    <TextView
+                        android:id="@+id/tv_journal_detail_meta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:textAppearance="@style/TextAppearance.Lembara.Caption"
+                        tools:text="Laskar Pelangi • Bab 4 • Hal. 68 • 14 Des 2026" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_journal_detail_quote"
+                        style="@style/Widget.Lembara.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_md"
+                        app:cardBackgroundColor="@color/lembara_cream_variant">
+
+                        <TextView
+                            android:id="@+id/tv_journal_detail_quote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif"
+                            android:padding="@dimen/spacing_md"
+                            android:textAppearance="@style/TextAppearance.Lembara.Body"
+                            android:textStyle="italic"
+                            tools:text="“Bermimpilah, karena Tuhan akan memeluk mimpi-mimpi itu.”" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/tv_journal_detail_body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_md"
+                        android:lineSpacingMultiplier="1.35"
+                        android:textAppearance="@style/TextAppearance.Lembara.Body"
+                        tools:text="Isi refleksi lengkap..." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_md"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_edit_journal"
+                    style="@style/Widget.Lembara.Button.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/spacing_xs"
+                    android:layout_weight="1"
+                    android:text="@string/action_edit"
+                    app:icon="@drawable/ic_edit_24" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_delete_journal"
+                    style="@style/Widget.Lembara.Button.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_xs"
+                    android:layout_weight="1"
+                    android:text="@string/action_delete"
+                    android:textColor="@color/lembara_error"
+                    app:icon="@drawable/ic_delete_24"
+                    app:iconTint="@color/lembara_error"
+                    app:strokeColor="@color/lembara_error" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
